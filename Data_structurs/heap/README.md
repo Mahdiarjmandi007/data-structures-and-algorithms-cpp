@@ -2,8 +2,6 @@
 
 > Part of the [Data Structures and Algorithms in C++](../../README.md) collection.
 
-> **Version:** CLI only. This folder does not include a UI version.
-
 ## Overview
 
 A **binary heap** is a complete binary tree stored in an array. It satisfies the **heap property**:
@@ -11,15 +9,33 @@ A **binary heap** is a complete binary tree stored in an array. It satisfies the
 - **Min heap:** every parent is less than or equal to its children, so the smallest element is at the root.
 - **Max heap:** every parent is greater than or equal to its children, so the largest element is at the root.
 
-This program builds **both** a min heap and a max heap from the same input list, supports inserting and deleting values, and prints either heap in list form and as an ASCII tree. It is an interactive console menu.
+This folder contains the original console program in `heap.cpp` and a **raylib GUI** in `gui.cpp` that uses an exact copy of the heap operations from `heap.h`. The GUI draws the min/max tree, the array representation, and animates nodes moving when the heaps change.
+
+## Two Versions
+
+- **CLI version (`heap.cpp`)** — the original console program, written without AI. It is the reference implementation; use it to study heap construction, sift-up, sift-down, and the array/tree relationship in code.
+- **UI version (`gui.cpp` + `heap.h`)** — a separate raylib program, generated entirely with AI as a visual copy of the CLI operations. It is the best place to see **what the heap does**: min/max property, tree shape, array layout, and node movement after insert/delete.
+
+The two versions are independent: separate source files, separate executables (`heap.exe` vs `gui.exe`), and no runtime dependency. `heap.cpp` is unchanged.
+
+## Preview
+
+![Heap insert and delete animation](demo.gif)
+
+*Insert and delete animations in the UI version. The bottom-right corner shows the operation complexity.*
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| [`heap.cpp`](heap.cpp) | Complete implementation: heap construction, insert, delete, and display |
+| [`heap.cpp`](heap.cpp) | Original console program: heap construction, insert, delete, and display (unchanged) |
+| [`heap.h`](heap.h) | Header copy of the existing heap functions, used by the GUI |
+| [`gui.cpp`](gui.cpp) | raylib visualizer: min/max tree, array view, controls, and node animations |
+| [`build_gui.bat`](build_gui.bat) | Windows/MinGW build script for `gui.exe` |
 
 ## Build and Run
+
+### Console version
 
 ```bash
 g++ -std=c++17 heap.cpp -o heap
@@ -33,9 +49,37 @@ g++ -std=c++17 heap.cpp -o heap.exe
 .\heap.exe
 ```
 
-The program defines a cross-platform `CLEAR` macro (`cls` on Windows, `clear` elsewhere), so it works on both Windows and Unix-like terminals.
+The console program defines a cross-platform `CLEAR` macro (`cls` on Windows, `clear` elsewhere), so it works on both Windows and Unix-like terminals.
+
+### GUI version
+
+The GUI uses [raylib](https://www.raylib.com/) 6.2 and MinGW-w64 on Windows:
+
+```bat
+cd Data_structurs\heap
+build_gui.bat
+gui.exe
+```
+
+If raylib is installed elsewhere, set `RAYLIB_HOME` before building:
+
+```bat
+set RAYLIB_HOME=C:\path\to\raylib
+build_gui.bat
+```
+
+The script outputs `gui.exe` in the same folder. It does not modify or rebuild the console `heap.exe`.
+
+Optional runtime flags:
+
+```bat
+gui.exe --demo          REM start with the demo heap 5 3 8 1 9
+gui.exe --smoke-test    REM draw 30 frames and exit
+```
 
 ## How to Use
+
+### Console menu
 
 ```text
 **********Menu**********
@@ -105,7 +149,34 @@ Tree View:
  8   9
 ```
 
+### GUI
+
+The GUI shows both representations at once:
+
+- **Heap tree** with the root at the top and children below it.
+- **Array view** with the same values in index order, so the parent/child index relationship is visible.
+- **Min Heap / Max Heap** toggle for switching between the two heaps.
+- **Build from list**, **Insert**, and **Delete** controls.
+- Node movement is animated after each operation. The animation is visual only; `insert_num`, `find_index`, and `Delet` update the vectors first.
+
+| Action | Control |
+| --- | --- |
+| Build both heaps | Type a whitespace/comma-separated list and click **Build Heaps** (or focus the build field and press **Enter**) |
+| Insert a value | Type an integer in the value field and press **Enter** or click **Insert** |
+| Delete a value | Type an integer in the value field and press **X** or click **Delete** |
+| Switch view | Click **MIN HEAP** or **MAX HEAP** |
+| Focus an input | Click its box |
+| Quit | **Esc** or close the window |
+
+The bottom-right corner shows `insert O(log n) | delete O(n)`; delete includes the linear `find_index` search before the O(log n) sift-down.
+
 ## How It Works
+
+### Shared operations
+
+The functions are defined exactly as before in `heap.cpp`. `heap.h` is a copy of those definitions created for the GUI, and `gui.cpp` includes it. The GUI calls the existing `create_minheap`, `create_maxheap`, `insert_num`, `find_index`, and `Delet` functions and reads the `vector<int>` heaps only for drawing. No heap logic was changed and no new heap functions were added.
+
+The node animation is based on snapshots: the GUI saves the heap before an operation, calls the existing function, then compares the old and new arrays to animate values moving to their new positions.
 
 ### Array representation
 
@@ -195,6 +266,19 @@ Time: **O(n)** for visiting all nodes, plus the printed padding.
 - If `status == 0`, options `2`–`4` are rejected with a warning.
 - Choosing `1` again clears both the old primary list and the heaps and starts over.
 
+### GUI (`gui.cpp`)
+
+The raylib program has a heap-tree panel, an array panel, a controls panel, and a status bar:
+
+- `update()` reads the focused input, the Enter/X keys, and the buttons. It calls the same heap functions used by the console menu.
+- `drawTreePanel()` draws nodes at fixed positions for indices `0..14` (four levels). If the heap is larger, the remaining values are still shown in the array view.
+- `drawArrayPanel()` shows up to 16 array slots with their indices and values.
+- `doInsert()` and `doDelete()` save the selected heap before the operation, call the existing functions, then build a list of moves by comparing the old and new arrays. Values that changed index are animated to their new positions; inserted values rise from the bottom, and removed values fade out.
+- The GUI reads the heap vectors for rendering. It does not reimplement or modify any heap operation.
+- Delete is O(n) in the badge because the GUI uses the existing `find_index` linear search before `Delet` runs its O(log n) sift-down.
+
+> The GUI code was generated with AI; the heap operations and console program are the author's original work. See the main [AI Assistance](../../README.md#ai-assistance) note.
+
 ## Complexity Summary
 
 | Operation | Time | Extra space |
@@ -210,6 +294,10 @@ Time: **O(n)** for visiting all nodes, plus the printed padding.
 
 ## Notes and Limitations
 
+- **GUI is a separate front end:** `gui.cpp` includes the copied operations in `heap.h`, while the original console program in `heap.cpp` remains unchanged.
+- **AI-generated UI:** the raylib interface and node animations were generated with AI; the heap operations are the author's original hand-written code. No new heap functions were needed.
+- **Animation is snapshot-based:** the GUI compares the heap before and after an operation and animates the resulting moves. It shows nodes changing positions, but it does not replay each individual internal swap step-by-step. A per-swap log or callback would be required for that, which would mean modifying the copied heap functions; they were intentionally left unchanged.
+- **Large heaps:** the tree shows the first 15 nodes (four levels) and the array view shows the first 16 slots; larger heaps report how many extra values exist.
 - **`0` is a sentinel:** it terminates the input list and cannot be a heap value.
 - **The first input must not be `0`:** if the list is empty, `create_minheap` and `create_maxheap` access `list[0]` out of bounds.
 - **Repeated-insertion build:** this is O(n log n), not the optimal O(n) bottom-up heapify.
@@ -217,8 +305,8 @@ Time: **O(n)** for visiting all nodes, plus the printed padding.
 - **Duplicates:** `find_index` returns the first match, so deleting a duplicated value removes one occurrence. Both heaps receive the same deletion.
 - **Two independent vectors:** the min heap and max heap are separate copies; there is no shared node structure.
 - **No extract-min/extract-max command:** the menu deletes by value rather than removing the root directly.
-- **Display is approximate:** the tree view uses fixed spacing and does not connect nodes with lines or align multi-digit values.
-- **ANSI colors:** the output contains ANSI escape codes, which may not render in older Windows consoles or when redirected to a file.
+- **Display is approximate:** the console tree view uses fixed spacing and does not connect nodes with lines or align multi-digit values.
+- **ANSI colors:** the console output contains ANSI escape codes, which may not render in older Windows consoles or when redirected to a file.
 - **Function name typo:** `Delet` is spelled without the final `e` in the source.
 - **The list view uses backspace characters** (`\b\b`) to remove the trailing comma and space. This is a terminal trick, not a portable formatting strategy.
 
