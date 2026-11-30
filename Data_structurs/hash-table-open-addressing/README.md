@@ -2,7 +2,7 @@
 
 > Part of the [Data Structures and Algorithms in C++](../../README.md) collection.
 
-> **Version:** CLI only. This folder does not include a UI version.
+> **Version:** CLI + UI. `gui.cpp` provides a raylib visualizer for the same table.
 
 ## Overview
 
@@ -23,6 +23,9 @@ The program is an interactive console menu for inserting, deleting, and displayi
 | File | Purpose |
 | --- | --- |
 | [`hash-table-open-addressing.cpp`](hash-table-open-addressing.cpp) | Complete implementation: states, hash function, linear probing, and menu |
+| [`hash-table-open-addressing.h`](hash-table-open-addressing.h) | Header copy of the existing globals and functions, used by the GUI |
+| [`gui.cpp`](gui.cpp) | raylib visualizer: slot drawing, probe path, input, and operation log |
+| [`build_gui.bat`](build_gui.bat) | Windows/MinGW build script for `gui.exe` |
 
 ## Build and Run
 
@@ -39,6 +42,34 @@ g++ -std=c++17 hash-table-open-addressing.cpp -o hash-table.exe
 ```
 
 > The menu calls `system("cls")`, which is Windows-specific. On Linux/macOS, replace it with `system("clear")` in your local copy.
+
+### GUI version
+
+The GUI uses [raylib](https://www.raylib.com/) 6.2 and MinGW-w64 on Windows:
+
+```bat
+cd Data_structurs\hash-table-open-addressing
+build_gui.bat
+gui.exe
+```
+
+If raylib is installed elsewhere, set `RAYLIB_HOME` before building:
+
+```bat
+set RAYLIB_HOME=C:\path\to\raylib
+build_gui.bat
+```
+
+The script outputs `gui.exe` in the same folder. It does not modify or rebuild the console program.
+
+Optional runtime flags:
+
+```bat
+gui.exe --demo          REM start with a demo table
+gui.exe --smoke-test    REM check the operations, draw 30 frames, and exit
+```
+
+`--smoke-test` exits with code `0` when the checks pass (the result is also written to `%TEMP%\hash-table-gui-smoke.txt`).
 
 ## How to Use
 
@@ -100,6 +131,19 @@ Now delete `12` and insert `42`. Both keys hash to index `2`:
 ```
 
 The tombstone at index `2` is not treated as free by the current insert function; it keeps probing, finds `3` and `4` occupied, and places `42` at index `5`.
+
+## Using the UI
+
+The GUI draws all 10 slots of the same global table used by the console program. `gui.cpp` calls a header copy of the original functions (`hash-table-open-addressing.h`), so the algorithm is identical; the UI only draws the table and compares the slot states before and after each call.
+
+- **Slot states:** blue slots are `FILLED` (the key is drawn inside), dark slots are `EMPTY`, and orange hatched slots are `DELETED` tombstones.
+- **Hash bucket:** the index marked `k % 10` under the slots is the bucket of the last key, and that index label turns yellow.
+- **Probe path:** the yellow outline and numbered badges show the order in which the last operation visited slots.
+- **Controls:** type a non-negative integer (up to 6 digits, `0`-`999999`), then click **Insert** or **Delete**; `Enter` inserts, `D` deletes, `Backspace` edits the input, and `Esc` quits.
+- **Status and log:** the bottom bar reports success, `"Table is full"`, or "key not found", and the operation log keeps the last four operations.
+- **Load factor:** the right panel shows the filled slots, the tombstones and a load bar; the bottom bar repeats the load percentage.
+
+Two behaviors of the original implementation are visible here: insert never reuses a `DELETED` slot, so the table can report full while tombstones remain, and deleting `0` can match an untouched slot because `Delete_num` checks `key` without checking `state`.
 
 ## How It Works
 
