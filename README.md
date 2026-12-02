@@ -12,9 +12,9 @@ A collection of fundamental data structures and algorithms implemented from scra
 
 ## AI Assistance
 
-The graphical UI in this project was generated entirely with AI. All data structure and algorithm implementations were written by me (Mahdi Arjmandi).
+The graphical interfaces were generated with AI assistance. The underlying data structure and algorithm implementations are written and maintained by the repository author.
 
-I used AI for the UI because this is an educational repository: the goal is to learn and teach algorithms, not to spend time on window management, layout, fonts, and mouse handling. A visual, interactive interface makes graph algorithms easier to demonstrate and understand. AI handled the GUI boilerplate so I could keep my focus on implementing the algorithms.
+AI assistance is intentionally limited to visualization, UI code, documentation, and supporting boilerplate. The core algorithm implementations remain the author's own work.
 
 ### AI usage policy for future contributions
 
@@ -23,30 +23,64 @@ I used AI for the UI because this is an educational repository: the goal is to l
 - Any contribution that includes AI-generated code must **say so in the pull request**.
 - Algorithm contributions should be explainable, tested, and consistent with the educational purpose of the repository.
 
-## Two Versions: CLI and UI
+## Two Versions: CLI and Visual UI
 
-Some folders provide two completely separate versions:
+Some data structures and algorithms provide two separate interfaces: a Command-Line Interface (CLI) and a Graphical User Interface (GUI).
 
-- **CLI version:** the original console program, written by the author without AI. It is the reference implementation and the best place to study the actual code: functions, arrays, indices, control flow, and edge cases.
-- **UI version:** a separate raylib program, generated entirely with AI. In the completed pairs (Stack and Queue), it uses an exact copy of the CLI operations to visualize them. It is the best place to build intuition: push/pop, enqueue/dequeue, animations, overflow, front/rear, and wrap-around.
+Both interfaces serve different educational purposes:
 
-The two versions are independent:
+### CLI — Understanding the Implementation
 
-- separate source files (`*.cpp` vs `gui.cpp`);
-- separate executables (`*.exe` vs `gui.exe`);
-- no runtime dependency between them;
-- for Stack and Queue, the UI uses a header copy (`stack.h` / `queue.h`) of the CLI functions, so behavior stays the same.
+The CLI version focuses on the actual C++ implementation. It is the primary reference for studying:
 
-The **CLI version** exists to understand **how the data structure or algorithm is implemented in code**. The **UI version** exists to understand **what the data structure does visually**, which makes learning and explaining it easier. A good workflow is to use the UI first to build intuition, then read the CLI code to see how that behavior is implemented.
+- Data representation and memory organization
+- Core operations and their logic
+- Index management and control flow
+- Edge cases and boundary conditions
 
-Which versions are available?
+### GUI — Understanding the Behavior
 
-- **Stack** and **Queue:** both CLI and UI.
-- **Kruskal:** UI visualizer with the implemented algorithm; the console entry point is still pending.
-- **Prim:** UI graph builder; its algorithm core is still pending.
-- **Other folders:** CLI only.
+The GUI version provides an interactive visual representation of the data structure or algorithm.
 
-**No AI was used for the algorithm implementations.** The Stack and Queue UI versions are AI-generated copies created for visualization. The Kruskal and Prim UI is AI-generated; Kruskal's graph model and algorithm were written by the author, while Prim's core is still pending.
+It helps learners observe:
+
+- How elements change during operations
+- How internal states and indices are updated
+- How different operations affect the structure
+- How algorithms make decisions step by step
+
+Animations and visual indicators are designed to make abstract concepts easier to understand.
+
+### How to Use Both Versions
+
+For the best learning experience, start with the GUI to understand the behavior visually, then explore the CLI source code to understand how that behavior is implemented in C++.
+
+**Important:** The GUI is an educational visualization tool, not a replacement for studying or understanding the underlying implementation.
+
+
+### Availability of CLI and GUI Versions
+
+The repository provides both Command-Line (CLI) and Graphical User Interface (GUI) versions for selected data structures and algorithms.
+
+| Component | CLI | GUI |
+|---|:---:|:---:|
+| Stack | Yes | Yes |
+| Queue | Yes | Yes |
+| Heap | Yes | Yes |
+| Circular Linked List | Yes | Yes |
+| Hash Table | Yes | Yes |
+| Quick Sort | Yes | Yes |
+| Kruskal | Pending | Yes |
+| Prim | Pending | Partial |
+| Other components | Yes | Not available |
+
+**About the GUI implementations:**
+
+- The Stack, Queue, Heap, Circular Linked List, Hash Table, and Quick Sort GUIs are AI-generated visual implementations designed to demonstrate the behavior of their corresponding data structures and algorithms.
+- Kruskal's GUI was generated with AI assistance. Its graph model and algorithm implementation were written by the repository author. The visualizer executes the actual Kruskal algorithm and displays accepted and rejected edge decisions.
+- Prim's GUI was generated with AI assistance and currently provides graph-building functionality. Its algorithm implementation is still pending.
+
+**AI was not used to generate the core algorithm implementations.** All underlying data structure and algorithm implementations are written and maintained by the repository author.
 
 ## Contents
 
@@ -54,17 +88,17 @@ Which versions are available?
 
 ### Data Structures
 
-- [Circular Linked List](Data_structurs/circular-linked-list/README.md) — CLI
+- [Circular Linked List](Data_structurs/circular-linked-list/README.md) — CLI + UI
 - [Complete Binary Tree](Data_structurs/complete-binary-tree/README.md) — CLI
-- [Hash Table (Open Addressing)](Data_structurs/hash-table-open-addressing/README.md) — CLI
-- [Heap (Min and Max)](Data_structurs/heap/README.md) — CLI
+- [Hash Table (Open Addressing)](Data_structurs/hash-table-open-addressing/README.md) - CLI + UI
+- [Heap (Min and Max)](Data_structurs/heap/README.md) — CLI + UI
 - [Queue (Circular Array)](Data_structurs/queue/README.md) — CLI + UI
 - [Stack (Array)](Data_structurs/stack/README.md) — CLI + UI
 
 ### Algorithms
 
 - [Binary Search](Algorithms/binary-search/README.md) — CLI
-- [Quick Sort](Algorithms/quick_sort/README.md) — CLI
+- [Quick Sort](Algorithms/quick_sort/README.md) - CLI + UI
 - [Kruskal's MST](Algorithms/kruskal/README.md) — UI visualizer (console entry pending)
 - [Prim's MST](Algorithms/prim/README.md) — UI graph builder (CLI pending)
 
@@ -132,7 +166,7 @@ If you use it in a course or workshop, I would be happy to hear about it. This i
 
 ## Note on AI-generated UI
 
-Currently, **Kruskal**, **Prim**, **Stack**, and **Queue** have a graphical UI. The UI code in those folders was generated with AI. The other folders are console-based.
+Currently, **Kruskal**, **Prim**, **Stack**, **Queue**, **Heap**, **Circular Linked List**, **Hash Table**, and **Quick Sort** have a graphical UI. The UI code in those folders was generated with AI. The other folders are currently console-based.
 
 Kruskal's UI now executes and visualizes the algorithm, including accepted and rejected edge decisions. Prim's UI is still a graph builder; its algorithm core is not implemented yet.
 
