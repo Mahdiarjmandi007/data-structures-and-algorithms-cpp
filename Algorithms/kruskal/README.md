@@ -25,7 +25,7 @@ The "are these two vertices already connected?" question is answered by a **disj
 
 ![Kruskal visualizer](screenshot.png)
 
-*Rejected edges are red only during the step that checks them; they return to normal on the next step. Accepted MST edges stay green.*
+*Teaching view at step 5/6: edge `1-2 (8)` is rejected because it would close a cycle, so it is red for this step only. The live **Variable Watch** shows the current edge, decision, MST totals, and the DSU `parent[]`/`rank[]` arrays with the current component count.*
 
 ## Files
 
@@ -54,7 +54,7 @@ The build script defaults to `RAYLIB_HOME=D:\toll\raylib-6.2-ucrt` and `D:\toll\
 Useful switches:
 
 ```bat
-gui.exe --demo          REM demo graph: 6 vertices, 6 edges
+gui.exe --demo          REM demo graph: 6 vertices, 7 edges, Kruskal auto-runs
 gui.exe --smoke-test    REM draw 30 frames and exit
 ```
 
@@ -72,9 +72,20 @@ gui.exe --smoke-test    REM draw 30 frames and exit
 | Red | Rejected because it would create a cycle (red only for that step) |
 | Faded | Not checked yet, or not checked because the MST was already complete |
 
-The result panel shows the current step, accepted MST edges, accumulated weight, and the current decision. At the end it shows the final MST and its total weight. Adding an edge or starting a new graph clears the result.
+The **Variable Watch** panel stays live through the animation and shows:
 
-In the six-vertex demo, the only non-MST edge (weight `10`) is never checked because the MST is complete first, so the demo has no red step. To see the transient red highlight, use a graph where a cycle edge is checked before completion, for example a square with a diagonal:
+- `V`, `E`, and `is_connected`
+- the current `step`
+- the current `edge` and `weight`
+- the `decision` (`accepted`, `rejected (cycle)`, `finished`, or `not run`)
+- accepted `MST edges` and accumulated `MST weight`
+- the DSU `parent[]` and `rank[]` arrays plus the current component count
+
+The values flash whenever a step or the edge count changes. The DSU view is rebuilt by replaying the accepted decisions with the same `initialize`/`findd`/`unite` functions; `kruskal()` itself returns only the decisions. Adding an edge or starting a new graph clears the result.
+
+In the six-vertex demo, a diagonal `0-2 (5)` is added, so the weight-8 edge `1-2` is rejected before the MST completes. The weight-10 edge `4-5` is never checked because the MST is already complete.
+
+A small square with a diagonal produces the same rejection:
 
 ```text
 0-1 (1)
@@ -233,10 +244,11 @@ A graph can have no isolated vertices and still be disconnected, for example `0-
 - `add_edge` performs no validation; the GUI checks self-loops, duplicate edges, and weights.
 - There is no edge deletion, weight editing, undo, save, or load.
 - Rejected edges are red only for their step; unchecked edges remain faded.
+- The DSU `parent[]`/`rank[]` rows are reconstructed from the accepted steps for display; `kruskal()` does not export its internal DSU. Long arrays are clipped with `...`.
 - The UI is AI-generated; the graph model, DSU, connectivity check, and Kruskal implementation are the author's work.
 
 ## Status
 
-**Implemented:** graph model, DSU, true connectivity check, Kruskal with accepted/rejected decisions, graph builder GUI, MST highlighting, step animation, transient red rejection, connected-graph guard.
+**Implemented:** graph model, DSU, true connectivity check, Kruskal with accepted/rejected decisions, graph builder GUI, MST highlighting, step animation, transient red rejection, connected-graph guard, live Variable Watch with DSU `parent[]`/`rank[]`.
 
 **Not yet:** console entry point, edge deletion/weight editing, save/load, automated test suite.

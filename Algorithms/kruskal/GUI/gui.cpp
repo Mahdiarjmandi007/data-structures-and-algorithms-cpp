@@ -107,6 +107,12 @@ struct AppState {
     bool kruskalAnimating = false;
     float kruskalStepTimer = 0.0f;
 
+    // Variable watch
+    float varFlash = 0.0f;
+    int lastWatchStep = -2;
+    int lastWatchEdgeCount = -1;
+    bool lastWatchHasResult = false;
+
     // Automated startup check; used by: gui.exe --smoke-test
     bool smokeTest = false;
     bool demo = false;
@@ -675,6 +681,21 @@ static void updateBuilder() {
 
     advanceKruskalAnimation();
 
+    int watchStep = app.kruskalAnimating ? app.currentStep
+                                         : (app.hasKruskalResult ? 1000000 : -1);
+    int watchEdgeCount = (int)app.graph.edges.size();
+    if (watchStep != app.lastWatchStep ||
+        watchEdgeCount != app.lastWatchEdgeCount ||
+        app.hasKruskalResult != app.lastWatchHasResult) {
+        app.lastWatchStep = watchStep;
+        app.lastWatchEdgeCount = watchEdgeCount;
+        app.lastWatchHasResult = app.hasKruskalResult;
+        app.varFlash = 1.0f;
+    }
+    if (app.varFlash > 0.0f) {
+        app.varFlash = clampf(app.varFlash - GetFrameTime() * 2.0f, 0.0f, 1.0f);
+    }
+
     if (IsKeyPressed(KEY_ESCAPE) || IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
         if (app.selectedSource != -1) {
             app.selectedSource = -1;
@@ -861,22 +882,87 @@ static int stepIndexForEdge(const Edge& edge) {
     return -1;
 }
 
-static void drawKruskalPanel() {
-    if (!app.hasKruskalResult) {
-        return;
+static string fitText(const string& text, float size, float maxWidth) {
+    if (measureText(text, size) <= maxWidth) {
+        return text;
     }
 
-    Rectangle panel = { MARGIN, TOP_BAR_H + 16.0f, 320.0f, 108.0f };
-    DrawRectangleRounded(panel, 0.07f, 10, Fade(PANEL, 0.96f));
-    DrawRectangleRoundedLinesEx(panel, 0.07f, 10, 1.0f, BORDER);
+    string clipped = text;
+    while (!clipped.empty() && measureText(clipped + "...", size) > maxWidth) {
+        clipped.pop_back();
+    }
+    return clipped + "...";
+}
 
-    drawText("Kruskal result", panel.x + 14.0f, panel.y + 10.0f, 18.0f, TEXT, true);
+static string formatIntArray(const vector<int>& values) {
+    string text = "[";
+    for (int i = 0; i < (int)values.size(); i++) {
+        if (i > 0) {
+            text += ", ";
+        }
+        text += to_string(values[i]);
+    }
+    text += "]";
+    return text;
+}
+
+struct WatchDsuState {
+    DSU dsu;
+    int components = 0;
+    bool valid = false;
+};
+
+// Rebuild the DSU exactly as Kruskal saw it at this step by replaying the
+// accepted decisions with the shared initialize/findd/unite functions.
+static WatchDsuState replayKruskalDsu(int upto) {
+    WatchDsuState state;
+    if (app.vertexCount <= 0) {
+        return state;
+    }
+
+    initialize(state.dsu, app.vertexCount);
+
+    for (int i = 0; i <= upto && i < (int)app.kruskalSteps.size(); i++) {
+        if (app.kruskalSteps[i].status == 1) {
+            unite(state.dsu, app.kruskalSteps[i].edge.src,
+                  app.kruskalSteps[i].edge.dest);
+        }
+    }
+
+    for (int i = 0; i < app.vertexCount; i++) {
+        findd(state.dsu, i);  // path compression makes parent[] easy to read
+        if (state.dsu.parent[i] == i) {
+            state.components++;
+        }
+    }
+
+    state.valid = true;
+    return state;
+}
+
+static void drawKruskalPanel() {
+    Rectangle panel = { MARGIN, TOP_BAR_H + 16.0f, 320.0f, 240.0f };
+    DrawRectangleRounded(panel, 0.06f, 10, Fade(PANEL, 0.96f));
+    DrawRectangleRoundedLinesEx(panel, 0.06f, 10, 1.0f, BORDER);
+
+    bool flash = app.varFlash > 0.0f;
+    Color liveColor = flash ? SELECTED : MUTED;
+    Color valueColor = flash ? SELECTED : TEXT;
+
+    drawText("VARIABLE WATCH", panel.x + 14.0f, panel.y + 10.0f, 14.0f,
+             MUTED, true);
+    DrawCircle((int)(panel.x + panel.width - 56.0f),
+               (int)(panel.y + 17.0f), 4.0f, liveColor);
+    drawText("LIVE", panel.x + panel.width - 46.0f, panel.y + 10.0f, 11.0f,
+             liveColor, true);
 
     int totalSteps = (int)app.kruskalSteps.size();
-    int upto = app.kruskalAnimating ? app.currentStep : totalSteps - 1;
+    int upto = app.hasKruskalResult
+        ? (app.kruskalAnimating ? app.currentStep : totalSteps - 1)
+        : -1;
+
     int acceptedSoFar = 0;
     int weightSoFar = 0;
-
     for (int i = 0; i <= upto && i < totalSteps; i++) {
         if (app.kruskalSteps[i].status == 1) {
             acceptedSoFar++;
@@ -884,29 +970,96 @@ static void drawKruskalPanel() {
         }
     }
 
-    int stepNumber = app.kruskalAnimating ? app.currentStep + 1 : totalSteps;
-    drawText("Step: " + to_string(stepNumber) + " / " + to_string(totalSteps),
-             panel.x + 14.0f, panel.y + 36.0f, 16.0f, MUTED);
-
-    drawText("MST edges: " + to_string(acceptedSoFar) +
-             "    Weight: " + to_string(weightSoFar),
-             panel.x + 14.0f, panel.y + 58.0f, 17.0f, TEXT, true);
-
-    string state;
-    Color stateColor;
-    if (app.kruskalAnimating && app.currentStep >= 0 && app.currentStep < totalSteps) {
-        const KruskalStep& step = app.kruskalSteps[app.currentStep];
-        state = "Edge " + to_string(step.edge.src) + "-" + to_string(step.edge.dest) +
-                (step.status == 1 ? " accepted" : " rejected (cycle)");
-        stateColor = step.status == 1 ? SUCCESS : ERROR;
-    } else if (app.kruskalConnected) {
-        state = "Minimum spanning tree";
-        stateColor = SUCCESS;
-    } else {
-        state = "Spanning forest (disconnected)";
-        stateColor = SELECTED;
+    const KruskalStep* current = nullptr;
+    if (app.kruskalAnimating && app.currentStep >= 0 &&
+        app.currentStep < totalSteps) {
+        current = &app.kruskalSteps[app.currentStep];
     }
-    drawText(state, panel.x + 14.0f, panel.y + 82.0f, 14.0f, stateColor);
+
+    string stepText = "not run";
+    string edgeText = "-";
+    string weightText = "-";
+    string decisionText = "not run";
+    Color decisionColor = MUTED;
+
+    if (app.hasKruskalResult) {
+        if (current) {
+            stepText = to_string(app.currentStep + 1) + " / " +
+                       to_string(totalSteps);
+            edgeText = to_string(current->edge.src) + "-" +
+                       to_string(current->edge.dest);
+            weightText = to_string(current->edge.weight);
+            decisionText = current->status == 1 ? "accepted" : "rejected (cycle)";
+            decisionColor = current->status == 1 ? SUCCESS : ERROR;
+        } else {
+            stepText = to_string(totalSteps) + " / " + to_string(totalSteps);
+            decisionText = "finished";
+            decisionColor = SUCCESS;
+        }
+    }
+
+    bool connected = app.hasKruskalResult ? app.kruskalConnected
+                                          : is_connected(app.graph);
+    Color connectedColor = connected ? SUCCESS : ERROR;
+
+    WatchDsuState watchDsu = replayKruskalDsu(upto);
+    string parentText = watchDsu.valid
+        ? formatIntArray(watchDsu.dsu.parent) : "-";
+    string rankText = watchDsu.valid
+        ? formatIntArray(watchDsu.dsu.dsu_rank) : "-";
+
+    auto field = [&](float labelX, float valueX, float y,
+                     const string& label, const string& value, Color color) {
+        drawText(label, labelX, y, 14.0f, MUTED);
+        drawText(value, valueX, y, 14.0f, color, true);
+    };
+
+    float leftLabelX = panel.x + 14.0f;
+    float leftValueX = panel.x + 116.0f;
+    float rightLabelX = panel.x + 176.0f;
+    float rightValueX = panel.x + 270.0f;
+
+    field(leftLabelX, leftValueX, panel.y + 36.0f, "V",
+          to_string(app.vertexCount), valueColor);
+    field(rightLabelX, rightValueX, panel.y + 36.0f, "E",
+          to_string(app.graph.edges.size()), valueColor);
+
+    field(leftLabelX, leftValueX, panel.y + 59.0f, "is_connected",
+          connected ? "true" : "false", connectedColor);
+    field(rightLabelX, rightValueX, panel.y + 59.0f, "step",
+          stepText, valueColor);
+
+    field(leftLabelX, leftValueX, panel.y + 82.0f, "edge",
+          edgeText, valueColor);
+    field(rightLabelX, rightValueX, panel.y + 82.0f, "weight",
+          weightText, valueColor);
+
+    field(leftLabelX, leftValueX, panel.y + 105.0f, "MST edges",
+          to_string(acceptedSoFar), valueColor);
+    field(rightLabelX, rightValueX, panel.y + 105.0f, "MST weight",
+          to_string(weightSoFar), valueColor);
+
+    drawText("decision", leftLabelX, panel.y + 128.0f, 14.0f, MUTED);
+    drawText(decisionText, leftValueX, panel.y + 128.0f, 14.0f,
+             decisionColor, true);
+
+    DrawLine((int)(panel.x + 14.0f), (int)(panel.y + 150.0f),
+             (int)(panel.x + panel.width - 14.0f),
+             (int)(panel.y + 150.0f), BORDER);
+
+    drawText("DSU parent[]", leftLabelX, panel.y + 158.0f, 13.0f,
+             MUTED, true);
+    if (watchDsu.valid) {
+        drawText("(" + to_string(watchDsu.components) + " components)",
+                 panel.x + 118.0f, panel.y + 159.0f, 12.0f, valueColor);
+    }
+    drawText(fitText(parentText, 13.0f, panel.width - 28.0f),
+             leftLabelX, panel.y + 176.0f, 13.0f, valueColor, true);
+
+    drawText("DSU rank[]", leftLabelX, panel.y + 196.0f, 13.0f,
+             MUTED, true);
+    drawText(fitText(rankText, 13.0f, panel.width - 28.0f),
+             leftLabelX, panel.y + 214.0f, 13.0f, valueColor, true);
 }
 
 static void drawBuilder() {
@@ -1126,13 +1279,15 @@ int main(int argc, char** argv) {
         add_edge(app.graph, 3, 4, 9);
         add_edge(app.graph, 4, 5, 10);
         add_edge(app.graph, 5, 0, 6);
+        add_edge(app.graph, 0, 2, 5);   // diagonal: 1-2 (8) becomes a cycle
         app.unusedVertices = unuse_vertex(app.graph);
 
         if (app.smokeTest) {
             // Exercise the shared Kruskal function and the result rendering.
             runKruskal();
         } else {
-            setStatus("Demo graph: 6 vertices, 6 edges. Click Run Kruskal or press K.", INFO);
+            setStatus("Demo graph: 6 vertices, 7 edges. Running Kruskal...", INFO);
+            runKruskal();
         }
     }
 
