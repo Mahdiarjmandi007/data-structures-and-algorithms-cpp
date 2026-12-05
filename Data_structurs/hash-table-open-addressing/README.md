@@ -2,7 +2,7 @@
 
 > Part of the [Data Structures and Algorithms in C++](../../README.md) collection.
 
-> **Version:** CLI + UI. `gui.cpp` provides a raylib visualizer for the same table.
+> **Version:** CLI + UI. `GUI/gui.cpp` provides a raylib visualizer for the same table.
 
 ## Overview
 
@@ -22,23 +22,23 @@ The program is an interactive console menu for inserting, deleting, and displayi
 
 | File | Purpose |
 | --- | --- |
-| [`hash-table-open-addressing.cpp`](hash-table-open-addressing.cpp) | Complete implementation: states, hash function, linear probing, and menu |
-| [`hash-table-open-addressing.h`](hash-table-open-addressing.h) | Header copy of the existing globals and functions, used by the GUI |
-| [`gui.cpp`](gui.cpp) | raylib visualizer: slot drawing, probe path, input, and operation log |
-| [`build_gui.bat`](build_gui.bat) | Windows/MinGW build script for `gui.exe` |
+| [`CLI/hash-table-open-addressing.cpp`](CLI/hash-table-open-addressing.cpp) | Complete implementation: states, hash function, linear probing, and menu |
+| [`GUI/hash-table-open-addressing.h`](GUI/hash-table-open-addressing.h) | Header copy of the existing globals and functions, used by the GUI |
+| [`GUI/gui.cpp`](GUI/gui.cpp) | raylib visualizer: slot drawing, probe path, input, and operation log |
+| [`GUI/build_gui.bat`](GUI/build_gui.bat) | Windows/MinGW build script for `gui.exe` |
 
 ## Build and Run
 
 ```bash
-g++ -std=c++17 hash-table-open-addressing.cpp -o hash-table
-./hash-table
+g++ -std=c++17 CLI/hash-table-open-addressing.cpp -o CLI/hash-table
+./CLI/hash-table
 ```
 
 On Windows:
 
 ```powershell
-g++ -std=c++17 hash-table-open-addressing.cpp -o hash-table.exe
-.\hash-table.exe
+g++ -std=c++17 CLI/hash-table-open-addressing.cpp -o CLI/hash-table.exe
+.\CLI\hash-table.exe
 ```
 
 > The menu calls `system("cls")`, which is Windows-specific. On Linux/macOS, replace it with `system("clear")` in your local copy.
@@ -48,7 +48,7 @@ g++ -std=c++17 hash-table-open-addressing.cpp -o hash-table.exe
 The GUI uses [raylib](https://www.raylib.com/) 6.2 and MinGW-w64 on Windows:
 
 ```bat
-cd Data_structurs\hash-table-open-addressing
+cd Data_structurs\hash-table-open-addressing\GUI
 build_gui.bat
 gui.exe
 ```
@@ -56,6 +56,7 @@ gui.exe
 If raylib is installed elsewhere, set `RAYLIB_HOME` before building:
 
 ```bat
+cd Data_structurs\hash-table-open-addressing\GUI
 set RAYLIB_HOME=C:\path\to\raylib
 build_gui.bat
 ```
@@ -134,7 +135,7 @@ The tombstone at index `2` is not treated as free by the current insert function
 
 ## Using the UI
 
-The GUI draws all 10 slots of the same global table used by the console program. `gui.cpp` calls a header copy of the original functions (`hash-table-open-addressing.h`), so the algorithm is identical; the UI only draws the table and compares the slot states before and after each call.
+The GUI draws all 10 slots of the same global table used by the console program. `GUI/gui.cpp` calls a header copy of the original functions (`GUI/hash-table-open-addressing.h`), so the algorithm is identical; the UI only draws the table and compares the slot states before and after each call.
 
 - **Slot states:** blue slots are `FILLED` (the key is drawn inside), dark slots are `EMPTY`, and orange hatched slots are `DELETED` tombstones.
 - **Hash bucket:** the index marked `k % 10` under the slots is the bucket of the last key, and that index label turns yellow.

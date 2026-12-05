@@ -4,7 +4,7 @@
 
 > **Author's note:** The graph model, DSU, and Kruskal algorithm were written by me (Mahdi Arjmandi). The raylib UI was generated with AI. See the [AI Assistance](../../README.md#ai-assistance) section in the main README.
 
-> **Status:** Kruskal and the DSU are implemented in `graph.h` and visualized in the GUI. The console entry point in `main.cpp` is still a placeholder.
+> **Status:** Kruskal and the DSU are implemented in `CLI/graph.h` and `GUI/graph.h`, and visualized in the GUI. The console entry point in `CLI/main.cpp` is still a placeholder.
 
 ## Overview
 
@@ -31,19 +31,20 @@ The "are these two vertices already connected?" question is answered by a **disj
 
 | File | Purpose |
 | --- | --- |
-| [`graph.h`](graph.h) | `Edge`/`Graph`, DSU, connectivity check, and Kruskal |
-| [`gui.cpp`](gui.cpp) | raylib graph builder and Kruskal visualizer |
-| [`main.cpp`](main.cpp) | Placeholder for a console entry point |
-| [`build_gui.bat`](build_gui.bat) | Windows/MinGW build script |
+| [`CLI/graph.h`](CLI/graph.h) | `Edge`/`Graph`, DSU, connectivity check, and Kruskal (console side) |
+| [`CLI/main.cpp`](CLI/main.cpp) | Placeholder for a console entry point |
+| [`GUI/graph.h`](GUI/graph.h) | Same graph model used by the GUI |
+| [`GUI/gui.cpp`](GUI/gui.cpp) | raylib graph builder and Kruskal visualizer |
+| [`GUI/build_gui.bat`](GUI/build_gui.bat) | Windows/MinGW build script |
 
-`gui.exe` is ignored by `.gitignore` and is not committed.
+`GUI/gui.exe` is ignored by `.gitignore` and is not committed.
 
 ## Build and Run
 
 Requirements: Windows, MinGW-w64 `g++` with C++17, and raylib 6.2.
 
 ```bat
-cd Algorithms\kruskal
+cd Algorithms\kruskal\GUI
 build_gui.bat
 gui.exe
 ```
@@ -227,7 +228,7 @@ A graph can have no isolated vertices and still be disconnected, for example `0-
 
 ## Notes and Limitations
 
-- `main.cpp` is still empty; the console version is not implemented yet.
+- `CLI/main.cpp` is still empty; the console version is not implemented yet.
 - The GUI allows at most 30 vertices and positive integer weights.
 - `add_edge` performs no validation; the GUI checks self-loops, duplicate edges, and weights.
 - There is no edge deletion, weight editing, undo, save, or load.

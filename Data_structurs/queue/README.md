@@ -6,14 +6,14 @@
 
 A **queue** is a linear data structure that follows **FIFO** (First In, First Out) order: the element that has been in the queue the longest is removed first. This implementation uses a **circular array** of 100 integers. Two indices, `front` and `rear`, track the two ends, and a separate `count` makes it possible to distinguish a full queue from an empty one even after the indices wrap around.
 
-The implementation has two front ends: the original console menu in `queue.cpp`, and a **raylib GUI** in `gui.cpp` that uses a copy of the same queue operations from `queue.h`. The GUI adds a logical queue view, a 100-slot circular-buffer map, enqueue/dequeue animations, and a clean control panel without changing the original console program.
+The implementation has two front ends: the original console menu in `CLI/queue.cpp`, and a **raylib GUI** in `GUI/gui.cpp` that uses a copy of the same queue operations from `GUI/queue.h`. The GUI adds a logical queue view, a 100-slot circular-buffer map, enqueue/dequeue animations, and a clean control panel without changing the original console program.
 
 ## Two Versions
 
 This folder contains two completely separate front ends:
 
-- **CLI version (`queue.cpp`)** — the original console program, written without AI. It is the reference implementation; use it to study how the circular queue is implemented in code (`front`, `rear`, `count`, modulo arithmetic, full/empty checks, menu loop).
-- **UI version (`gui.cpp` + `queue.h`)** — a separate raylib program, generated entirely with AI as a visual copy of the CLI operations. It is the best place to see **what the queue does**: FIFO order, front/rear movement, occupied slots, wrap-around, full/empty states, and animations.
+- **CLI version (`CLI/queue.cpp`)** — the original console program, written without AI. It is the reference implementation; use it to study how the circular queue is implemented in code (`front`, `rear`, `count`, modulo arithmetic, full/empty checks, menu loop).
+- **UI version (`GUI/gui.cpp` + `GUI/queue.h`)** — a separate raylib program, generated entirely with AI as a visual copy of the CLI operations. It is the best place to see **what the queue does**: FIFO order, front/rear movement, occupied slots, wrap-around, full/empty states, and animations.
 
 The two versions are independent: separate source files, separate executables (`queue.exe` vs `gui.exe`), and no runtime dependency. The CLI version is unchanged.
 
@@ -27,25 +27,25 @@ The two versions are independent: separate source files, separate executables (`
 
 | File | Purpose |
 | --- | --- |
-| [`queue.cpp`](queue.cpp) | Original console program: circular queue, operations, and menu (unchanged) |
-| [`queue.h`](queue.h) | Header copy of the existing queue globals and functions, used by the GUI |
-| [`gui.cpp`](gui.cpp) | raylib visualizer: logical queue, circular array map, input, and animations |
-| [`build_gui.bat`](build_gui.bat) | Windows/MinGW build script for `gui.exe` |
+| [`CLI/queue.cpp`](CLI/queue.cpp) | Original console program: circular queue, operations, and menu (unchanged) |
+| [`GUI/queue.h`](GUI/queue.h) | Header copy of the existing queue globals and functions, used by the GUI |
+| [`GUI/gui.cpp`](GUI/gui.cpp) | raylib visualizer: logical queue, circular array map, input, and animations |
+| [`GUI/build_gui.bat`](GUI/build_gui.bat) | Windows/MinGW build script for `gui.exe` |
 
 ## Build and Run
 
 ### Console version
 
 ```bash
-g++ -std=c++17 queue.cpp -o queue
-./queue
+g++ -std=c++17 CLI/queue.cpp -o CLI/queue
+./CLI/queue
 ```
 
 On Windows:
 
 ```powershell
-g++ -std=c++17 queue.cpp -o queue.exe
-.\queue.exe
+g++ -std=c++17 CLI/queue.cpp -o CLI/queue.exe
+.\CLI\queue.exe
 ```
 
 > The console program calls `system("cls")` directly, which works on Windows only. The `CLEAR` macro at the top of the file is defined but not used by the menu.
@@ -55,7 +55,7 @@ g++ -std=c++17 queue.cpp -o queue.exe
 The GUI uses [raylib](https://www.raylib.com/) 6.2 and MinGW-w64 on Windows:
 
 ```bat
-cd Data_structurs\queue
+cd Data_structurs\queue\GUI
 build_gui.bat
 gui.exe
 ```
@@ -63,6 +63,7 @@ gui.exe
 If raylib is installed elsewhere, set `RAYLIB_HOME` before building:
 
 ```bat
+cd Data_structurs\queue\GUI
 set RAYLIB_HOME=C:\path\to\raylib
 build_gui.bat
 ```
@@ -131,13 +132,13 @@ The GUI shows the queue in two complementary ways:
 | Peek | Click **Peek** or press **K** |
 | Quit | **Esc** or close the window |
 
-The **Enqueue** animation sends a card from the right side of the circular map into the new slot. **Dequeue** moves the front card out to the left and fades it. Green marks the front, orange marks the rear, and blue marks occupied slots. The right panel shows the size, front index, rear index, state (Empty / Ready / Full), and a capacity bar.
+The **Enqueue** animation sends a card from the right side of the circular map into the new slot. **Dequeue** moves the front card out to the left and fades it. Green marks the front, orange marks the rear, and blue marks occupied slots. The right panel includes a live **Variable Watch** showing `front`, `rear`, `count`, `MAX`, `queue[front]`, `queue[rear]`, and the state; the values flash whenever one of the indices or the count changes. A capacity bar is shown below the variables.
 
 ## How It Works
 
 ### Shared operations
 
-The functions and globals are defined exactly as before in `queue.cpp`. `queue.h` is a copy of those definitions created for the GUI, and `gui.cpp` includes it. The GUI calls the existing `enqueue()`, `dequeue()`, `peek()`, `length()`, `isempty()`, and `is_full()` functions, and reads `queue[]`, `front`, `rear`, and `count` only to draw the current state. No queue logic was changed.
+The functions and globals are defined exactly as before in `CLI/queue.cpp`. `GUI/queue.h` is a copy of those definitions created for the GUI, and `GUI/gui.cpp` includes it. The GUI calls the existing `enqueue()`, `dequeue()`, `peek()`, `length()`, `isempty()`, and `is_full()` functions, and reads `queue[]`, `front`, `rear`, and `count` only to draw the current state. No queue logic was changed.
 
 `display()` is still used by the console version. The GUI draws the logical queue and the circular map instead.
 
@@ -227,7 +228,7 @@ while (true) {
 
 Time: **O(n)**, where `n` is the number of elements.
 
-### GUI (`gui.cpp`)
+### GUI (`GUI/gui.cpp`)
 
 The raylib program has a title bar, a logical-queue panel, a circular-array panel, a controls panel, and a status bar:
 
@@ -252,7 +253,7 @@ The raylib program has a title bar, a logical-queue panel, a circular-array pane
 ## Notes and Limitations
 
 - **Fixed capacity:** the queue holds at most 100 integers; there is no resizing.
-- **GUI is a separate front end:** `gui.cpp` includes the copied operations in `queue.h`, while the original console program in `queue.cpp` remains unchanged.
+- **GUI is a separate front end:** `GUI/gui.cpp` includes the copied operations in `GUI/queue.h`, while the original console program in `CLI/queue.cpp` remains unchanged.
 - **AI-generated UI:** the raylib interface and animations were generated with AI; the queue operations are the author's original hand-written code.
 - **Global state:** the array and indices are global variables.
 - **Dequeue does not return the removed value.** The console menu only reports success/failure; the GUI records the front value before calling `dequeue()` so it can animate the removed card.

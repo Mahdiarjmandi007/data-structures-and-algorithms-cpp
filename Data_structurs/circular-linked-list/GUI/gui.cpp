@@ -153,6 +153,11 @@ struct AppState {
     float highlightTimer = 0.0f;
     int hoveredNode = -1;
 
+    // Variable watch
+    float varFlash = 0.0f;
+    node* lastHead = nullptr;
+    int lastLength = -1;
+
     bool quit = false;
     bool smokeTest = false;
     bool demo = false;
@@ -424,6 +429,51 @@ static Rectangle headBadge() {
 
 static Rectangle stepBanner() {
     return Rectangle{ 24.0f, 158.0f, 1132.0f, 30.0f };
+}
+
+static string hexAddress(node* ptr);
+
+static void drawVariableWatch() {
+    Rectangle panel = Rectangle{ 24.0f, 206.0f, 430.0f, 126.0f };
+    DrawRectangleRounded(panel, 0.08f, 10, PANEL_ALT);
+    DrawRectangleRoundedLinesEx(panel, 0.08f, 10, 1.0f, BORDER);
+
+    bool changed = app.varFlash > 0.0f;
+    Color liveColor = changed ? HEAD_COLOR : MUTED;
+    Color valueColor = changed ? HEAD_COLOR : TEXT;
+
+    drawText("VARIABLE WATCH", panel.x + 14.0f, panel.y + 10.0f,
+             14.0f, MUTED, true);
+    DrawCircle((int)(panel.x + panel.width - 56.0f),
+               (int)(panel.y + 17.0f), 4.0f, liveColor);
+    drawText("LIVE", panel.x + panel.width - 46.0f, panel.y + 10.0f,
+             11.0f, liveColor, true);
+
+    string headAddress = app.hasHead ? hexAddress(app.list[0].ptr) : "NULL";
+    string headData = app.hasHead ? to_string(app.list[0].value) : "-";
+    string headNext = app.hasHead ? hexAddress(app.list[0].next) : "NULL";
+    string tailAddress = app.hasHead ? hexAddress(app.list.back().ptr) : "NULL";
+    string tailNext = app.hasHead ? hexAddress(app.list.back().next) : "NULL";
+    string circular = (app.hasHead && app.list.back().next == head) ? "yes" : "no";
+    string state = app.hasHead ? "Ready" : "Empty";
+
+    auto row = [&](float x, float y, const string& label, const string& value,
+                   Color color) {
+        drawText(label, x, y, 14.0f, MUTED);
+        drawText(value, x + 88.0f, y, 14.0f, color, true);
+    };
+
+    row(panel.x + 14.0f, panel.y + 34.0f, "head", headAddress, valueColor);
+    row(panel.x + 14.0f, panel.y + 56.0f, "head->data", headData, valueColor);
+    row(panel.x + 14.0f, panel.y + 78.0f, "head->next", headNext, valueColor);
+    row(panel.x + 14.0f, panel.y + 100.0f, "length", to_string(app.length), valueColor);
+
+    row(panel.x + 226.0f, panel.y + 34.0f, "tail", tailAddress, valueColor);
+    row(panel.x + 226.0f, panel.y + 56.0f, "tail->next", tailNext, valueColor);
+    row(panel.x + 226.0f, panel.y + 78.0f, "circular", circular,
+        app.hasHead ? SUCCESS : MUTED);
+    row(panel.x + 226.0f, panel.y + 100.0f, "state", state,
+        app.hasHead ? SUCCESS : MUTED);
 }
 
 // ---------------------------------------------------------------------------
@@ -1311,6 +1361,15 @@ static void update() {
     updateTransition(dt);
     updateSteps(dt);
 
+    if (head != app.lastHead || app.length != app.lastLength) {
+        app.lastHead = head;
+        app.lastLength = app.length;
+        app.varFlash = 1.0f;
+    }
+    if (app.varFlash > 0.0f) {
+        app.varFlash = clampf(app.varFlash - dt * 2.0f, 0.0f, 1.0f);
+    }
+
     if (app.highlightTimer > 0.0f) {
         app.highlightTimer -= dt;
         if (app.highlightTimer <= 0.0f) {
@@ -1874,6 +1933,7 @@ static void draw() {
     drawDotGrid(TOP_BAR_H + CONTROLS_H, SCREEN_H - BOTTOM_BAR_H);
     drawTopBar();
     drawControls();
+    drawVariableWatch();
     drawListScene();
     drawBottomBar();
 }

@@ -9,44 +9,44 @@ A **binary heap** is a complete binary tree stored in an array. It satisfies the
 - **Min heap:** every parent is less than or equal to its children, so the smallest element is at the root.
 - **Max heap:** every parent is greater than or equal to its children, so the largest element is at the root.
 
-This folder contains the original console program in `heap.cpp` and a **raylib GUI** in `gui.cpp` that uses an exact copy of the heap operations from `heap.h`. The GUI draws the min/max tree, the array representation, and animates nodes moving when the heaps change.
+This folder contains the original console program in `CLI/heap.cpp` and a **raylib GUI** in `GUI/gui.cpp` that uses an exact copy of the heap operations from `GUI/heap.h`. The GUI draws the min/max tree, the array representation, and animates nodes moving when the heaps change.
 
 ## Two Versions
 
-- **CLI version (`heap.cpp`)** — the original console program, written without AI. It is the reference implementation; use it to study heap construction, sift-up, sift-down, and the array/tree relationship in code.
-- **UI version (`gui.cpp` + `heap.h`)** — a separate raylib program, generated entirely with AI as a visual copy of the CLI operations. It is the best place to see **what the heap does**: min/max property, tree shape, array layout, and node movement after insert/delete.
+- **CLI version (`CLI/heap.cpp`)** — the original console program, written without AI. It is the reference implementation; use it to study heap construction, sift-up, sift-down, and the array/tree relationship in code.
+- **UI version (`GUI/gui.cpp` + `GUI/heap.h`)** — a separate raylib program, generated entirely with AI as a visual copy of the CLI operations. It is the best place to see **what the heap does**: min/max property, tree shape, array layout, and node movement after insert/delete.
 
-The two versions are independent: separate source files, separate executables (`heap.exe` vs `gui.exe`), and no runtime dependency. `heap.cpp` is unchanged.
+The two versions are independent: separate source files, separate executables (`heap.exe` vs `gui.exe`), and no runtime dependency. `CLI/heap.cpp` is unchanged.
 
 ## Preview
 
 ![Heap insert and delete animation](demo.gif)
 
-*Insert and delete animations in the UI version. The bottom-right corner shows the operation complexity.*
+*Insert and delete animations in the UI version, with the live Variable Watch panel and the operation complexity in the bottom-right corner.*
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| [`heap.cpp`](heap.cpp) | Original console program: heap construction, insert, delete, and display (unchanged) |
-| [`heap.h`](heap.h) | Header copy of the existing heap functions, used by the GUI |
-| [`gui.cpp`](gui.cpp) | raylib visualizer: min/max tree, array view, controls, and node animations |
-| [`build_gui.bat`](build_gui.bat) | Windows/MinGW build script for `gui.exe` |
+| [`CLI/heap.cpp`](CLI/heap.cpp) | Original console program: heap construction, insert, delete, and display (unchanged) |
+| [`GUI/heap.h`](GUI/heap.h) | Header copy of the existing heap functions, used by the GUI |
+| [`GUI/gui.cpp`](GUI/gui.cpp) | raylib visualizer: min/max tree, array view, controls, and node animations |
+| [`GUI/build_gui.bat`](GUI/build_gui.bat) | Windows/MinGW build script for `gui.exe` |
 
 ## Build and Run
 
 ### Console version
 
 ```bash
-g++ -std=c++17 heap.cpp -o heap
-./heap
+g++ -std=c++17 CLI/heap.cpp -o CLI/heap
+./CLI/heap
 ```
 
 On Windows:
 
 ```powershell
-g++ -std=c++17 heap.cpp -o heap.exe
-.\heap.exe
+g++ -std=c++17 CLI/heap.cpp -o CLI/heap.exe
+.\CLI\heap.exe
 ```
 
 The console program defines a cross-platform `CLEAR` macro (`cls` on Windows, `clear` elsewhere), so it works on both Windows and Unix-like terminals.
@@ -56,7 +56,7 @@ The console program defines a cross-platform `CLEAR` macro (`cls` on Windows, `c
 The GUI uses [raylib](https://www.raylib.com/) 6.2 and MinGW-w64 on Windows:
 
 ```bat
-cd Data_structurs\heap
+cd Data_structurs\heap\GUI
 build_gui.bat
 gui.exe
 ```
@@ -64,6 +64,7 @@ gui.exe
 If raylib is installed elsewhere, set `RAYLIB_HOME` before building:
 
 ```bat
+cd Data_structurs\heap\GUI
 set RAYLIB_HOME=C:\path\to\raylib
 build_gui.bat
 ```
@@ -157,6 +158,7 @@ The GUI shows both representations at once:
 - **Array view** with the same values in index order, so the parent/child index relationship is visible.
 - **Min Heap / Max Heap** toggle for switching between the two heaps.
 - **Build from list**, **Insert**, and **Delete** controls.
+- A live **Variable Watch** panel shows `n`, `root = heap[0]`, the last index/value, height, heap type, and state. The values flash when the selected heap changes.
 - Node movement is animated after each operation. The animation is visual only; `insert_num`, `find_index`, and `Delet` update the vectors first.
 
 | Action | Control |
@@ -174,7 +176,7 @@ The bottom-right corner shows `insert O(log n) | delete O(n)`; delete includes t
 
 ### Shared operations
 
-The functions are defined exactly as before in `heap.cpp`. `heap.h` is a copy of those definitions created for the GUI, and `gui.cpp` includes it. The GUI calls the existing `create_minheap`, `create_maxheap`, `insert_num`, `find_index`, and `Delet` functions and reads the `vector<int>` heaps only for drawing. No heap logic was changed and no new heap functions were added.
+The functions are defined exactly as before in `CLI/heap.cpp`. `GUI/heap.h` is a copy of those definitions created for the GUI, and `GUI/gui.cpp` includes it. The GUI calls the existing `create_minheap`, `create_maxheap`, `insert_num`, `find_index`, and `Delet` functions and reads the `vector<int>` heaps only for drawing. No heap logic was changed and no new heap functions were added.
 
 The node animation is based on snapshots: the GUI saves the heap before an operation, calls the existing function, then compares the old and new arrays to animate values moving to their new positions.
 
@@ -266,7 +268,7 @@ Time: **O(n)** for visiting all nodes, plus the printed padding.
 - If `status == 0`, options `2`–`4` are rejected with a warning.
 - Choosing `1` again clears both the old primary list and the heaps and starts over.
 
-### GUI (`gui.cpp`)
+### GUI (`GUI/gui.cpp`)
 
 The raylib program has a heap-tree panel, an array panel, a controls panel, and a status bar:
 
@@ -294,7 +296,7 @@ The raylib program has a heap-tree panel, an array panel, a controls panel, and 
 
 ## Notes and Limitations
 
-- **GUI is a separate front end:** `gui.cpp` includes the copied operations in `heap.h`, while the original console program in `heap.cpp` remains unchanged.
+- **GUI is a separate front end:** `GUI/gui.cpp` includes the copied operations in `GUI/heap.h`, while the original console program in `CLI/heap.cpp` remains unchanged.
 - **AI-generated UI:** the raylib interface and node animations were generated with AI; the heap operations are the author's original hand-written code. No new heap functions were needed.
 - **Animation is snapshot-based:** the GUI compares the heap before and after an operation and animates the resulting moves. It shows nodes changing positions, but it does not replay each individual internal swap step-by-step. A per-swap log or callback would be required for that, which would mean modifying the copied heap functions; they were intentionally left unchanged.
 - **Large heaps:** the tree shows the first 15 nodes (four levels) and the array view shows the first 16 slots; larger heaps report how many extra values exist.

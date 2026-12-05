@@ -2,7 +2,7 @@
 
 > Part of the [Data Structures and Algorithms in C++](../../README.md) collection.
 
-> **Version:** CLI only. This folder does not include a UI version.
+> **UI status:** not available yet. The binary-search logic lives inside `main()` with a fixed array and target, so there is no callable function for a GUI to reuse. A bounds-safe function that returns the search steps (low/high/mid) is needed first. The console version is unchanged.
 
 ## Overview
 
@@ -20,20 +20,20 @@ This file is a small fixed-array demonstration rather than an interactive progra
 
 | File | Purpose |
 | --- | --- |
-| [`binary_search.cpp`](binary_search.cpp) | Fixed-array binary search demo |
+| [`CLI/binary_search.cpp`](CLI/binary_search.cpp) | Fixed-array binary search demo |
 
 ## Build and Run
 
 ```bash
-g++ -std=c++17 binary_search.cpp -o binary_search
-./binary_search
+g++ -std=c++17 CLI/binary_search.cpp -o CLI/binary_search
+./CLI/binary_search
 ```
 
 On Windows:
 
 ```powershell
-g++ -std=c++17 binary_search.cpp -o binary_search.exe
-.\binary_search.exe
+g++ -std=c++17 CLI/binary_search.cpp -o CLI/binary_search.exe
+.\CLI\binary_search.exe
 ```
 
 The program reads no input. It prints:

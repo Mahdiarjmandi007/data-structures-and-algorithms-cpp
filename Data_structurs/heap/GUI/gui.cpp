@@ -80,6 +80,8 @@ struct AppState {
     Color statusColor = INFO;
 
     HeapAnimation anim;
+    float varFlash = 0.0f;
+    int lastHeapSignature = -1;
 
     bool quit = false;
     bool smokeTest = false;
@@ -270,7 +272,7 @@ static Rectangle deleteButton() {
 }
 
 static Rectangle statsPanel() {
-    return Rectangle{ 896.0f, 456.0f, 328.0f, 150.0f };
+    return Rectangle{ 896.0f, 456.0f, 328.0f, 220.0f };
 }
 
 static Vector2 nodePosition(int index) {
@@ -459,6 +461,7 @@ static void showHeap(bool minHeap) {
     app.showMin = minHeap;
     app.anim.active = false;
     app.anim.moves.clear();
+    app.varFlash = 1.0f;
     setStatus(minHeap ? "Showing the min heap." : "Showing the max heap.", INFO);
 }
 
@@ -475,6 +478,19 @@ static void update() {
             app.anim.active = false;
             app.anim.t = 0.0f;
         }
+    }
+
+    const vector<int>& watchedHeap = currentHeapConst();
+    int signature = (int)watchedHeap.size();
+    for (int value : watchedHeap) {
+        signature = signature * 31 + value;
+    }
+    if (signature != app.lastHeapSignature) {
+        app.lastHeapSignature = signature;
+        app.varFlash = 1.0f;
+    }
+    if (app.varFlash > 0.0f) {
+        app.varFlash = clampf(app.varFlash - dt * 2.0f, 0.0f, 1.0f);
     }
 
     int character = 0;
@@ -773,7 +789,12 @@ static void drawControlsPanel() {
     DrawRectangleRounded(stats, 0.05f, 10, PANEL_ALT);
     DrawRectangleRoundedLinesEx(stats, 0.05f, 10, 1.0f, BORDER);
 
-    drawText("STATISTICS", stats.x + 16.0f, stats.y + 12.0f, 16.0f, MUTED, true);
+    Color liveColor = app.varFlash > 0.0f ? ROOT_COLOR : MUTED;
+    drawText("VARIABLE WATCH", stats.x + 16.0f, stats.y + 12.0f, 15.0f,
+             MUTED, true);
+    DrawCircle(stats.x + stats.width - 54.0f, stats.y + 20.0f, 4.0f, liveColor);
+    drawText("LIVE", stats.x + stats.width - 44.0f, stats.y + 13.0f, 11.0f,
+             liveColor, true);
 
     const vector<int>& heap = currentHeapConst();
     int size = (int)heap.size();
@@ -781,26 +802,32 @@ static void drawControlsPanel() {
     string type = app.showMin ? "Min Heap" : "Max Heap";
     string state = size == 0 ? "Empty" : "Ready";
     Color stateColor = size == 0 ? MUTED : SUCCESS;
+    Color valueColor = app.varFlash > 0.0f ? ROOT_COLOR : TEXT;
 
-    drawText("Size", stats.x + 16.0f, stats.y + 40.0f, 15.0f, MUTED);
-    drawText(to_string(size), stats.x + 140.0f, stats.y + 40.0f,
-             15.0f, TEXT, true);
+    int height = 0;
+    for (int value = size; value > 0; value /= 2) {
+        height++;
+    }
 
-    drawText("Root", stats.x + 16.0f, stats.y + 66.0f, 15.0f, MUTED);
-    drawText(root, stats.x + 140.0f, stats.y + 66.0f, 15.0f, TEXT, true);
+    auto row = [&](const string& label, const string& value, float y,
+                   Color color) {
+        drawText(label, stats.x + 16.0f, y, 15.0f, MUTED);
+        drawText(value, stats.x + 150.0f, y, 15.0f, color, true);
+    };
 
-    drawText("Type", stats.x + 16.0f, stats.y + 92.0f, 15.0f, MUTED);
-    drawText(type, stats.x + 140.0f, stats.y + 92.0f, 15.0f,
-             app.showMin ? MIN_COLOR : MAX_COLOR, true);
+    row("n", to_string(size), stats.y + 42.0f, valueColor);
+    row("root = heap[0]", root, stats.y + 66.0f, valueColor);
+    row("last index", size > 0 ? to_string(size - 1) : "-1",
+        stats.y + 90.0f, valueColor);
+    row("last value", size > 0 ? to_string(heap.back()) : "-",
+        stats.y + 114.0f, valueColor);
+    row("height", to_string(height), stats.y + 138.0f, valueColor);
+    row("type", type, stats.y + 162.0f,
+        app.showMin ? MIN_COLOR : MAX_COLOR);
+    row("state", state, stats.y + 186.0f, stateColor);
 
-    drawText("State", stats.x + 16.0f, stats.y + 118.0f, 15.0f, MUTED);
-    drawText(state, stats.x + 140.0f, stats.y + 118.0f, 15.0f,
-             stateColor, true);
-
-    drawText("Both heaps update together.", 896.0f, 626.0f, 15.0f, MUTED);
-    drawText("Insert: sift-up. Delete: sift-down.", 896.0f, 648.0f, 15.0f, MUTED);
-    drawText("Delete by value includes a linear search.", 896.0f, 670.0f, 15.0f, MUTED);
-    drawText("Enter: build/insert   X: delete", 896.0f, 706.0f, 14.0f, MUTED);
+    drawText("Insert: sift-up. Delete: sift-down.", 896.0f, 692.0f, 14.0f, MUTED);
+    drawText("Both heaps update together. X: delete.", 896.0f, 712.0f, 14.0f, MUTED);
 }
 
 static void drawTopBar() {

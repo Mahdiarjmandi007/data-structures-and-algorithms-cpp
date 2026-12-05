@@ -70,6 +70,10 @@ struct AppState {
 
     Animation anim;
     float pulse = 0.0f;
+    int lastFront = -2;
+    int lastRear = -2;
+    int lastCount = 0;
+    float varFlash = 0.0f;
 
     bool quit = false;
     bool smokeTest = false;
@@ -235,7 +239,7 @@ static Rectangle peekButton() {
 }
 
 static Rectangle statsPanel() {
-    return Rectangle{ 880.0f, 440.0f, 244.0f, 150.0f };
+    return Rectangle{ 880.0f, 440.0f, 244.0f, 210.0f };
 }
 
 static Rectangle laneBoxRect(int position) {
@@ -355,6 +359,7 @@ static void doPeek() {
 
     peek();
     app.pulse = 1.0f;
+    app.varFlash = 1.0f;
     setStatus("Front value: " + to_string(queue[front]), INFO);
 }
 
@@ -375,6 +380,16 @@ static void update() {
 
     if (app.pulse > 0.0f) {
         app.pulse = clampf(app.pulse - dt * 1.8f, 0.0f, 1.0f);
+    }
+
+    if (front != app.lastFront || rear != app.lastRear || ::count != app.lastCount) {
+        app.lastFront = front;
+        app.lastRear = rear;
+        app.lastCount = ::count;
+        app.varFlash = 1.0f;
+    }
+    if (app.varFlash > 0.0f) {
+        app.varFlash = clampf(app.varFlash - dt * 2.0f, 0.0f, 1.0f);
     }
 
     int character = 0;
@@ -672,39 +687,43 @@ static void drawControlsPanel() {
     DrawRectangleRounded(stats, 0.05f, 10, PANEL_ALT);
     DrawRectangleRoundedLinesEx(stats, 0.05f, 10, 1.0f, BORDER);
 
-    drawText("STATISTICS", stats.x + 16.0f, stats.y + 12.0f, 16.0f, MUTED, true);
+    Color liveColor = app.varFlash > 0.0f ? REAR_COLOR : MUTED;
+    drawText("VARIABLE WATCH", stats.x + 16.0f, stats.y + 12.0f, 15.0f,
+             MUTED, true);
+    DrawCircle(stats.x + stats.width - 54.0f, stats.y + 20.0f, 4.0f, liveColor);
+    drawText("LIVE", stats.x + stats.width - 44.0f, stats.y + 13.0f, 11.0f,
+             liveColor, true);
 
     int size = length();
     string state = isempty() ? "Empty" : (is_full() ? "Full" : "Ready");
     Color stateColor = isempty() ? MUTED : (is_full() ? ERROR : SUCCESS);
+    Color valueColor = app.varFlash > 0.0f ? REAR_COLOR : TEXT;
 
-    drawText("Size", stats.x + 16.0f, stats.y + 40.0f, 16.0f, MUTED);
-    drawText(to_string(size) + " / " + to_string(MAX),
-             stats.x + 108.0f, stats.y + 40.0f, 16.0f, TEXT, true);
+    auto row = [&](const string& label, const string& value, float y,
+                   Color color) {
+        drawText(label, stats.x + 16.0f, y, 15.0f, MUTED);
+        drawText(value, stats.x + 140.0f, y, 15.0f, color, true);
+    };
 
-    drawText("Front", stats.x + 16.0f, stats.y + 64.0f, 16.0f, MUTED);
-    drawText(isempty() ? "-" : to_string(front),
-             stats.x + 108.0f, stats.y + 64.0f, 16.0f, TEXT, true);
-
-    drawText("Rear", stats.x + 16.0f, stats.y + 88.0f, 16.0f, MUTED);
-    drawText(isempty() ? "-" : to_string(rear),
-             stats.x + 108.0f, stats.y + 88.0f, 16.0f, TEXT, true);
-
-    drawText("State", stats.x + 16.0f, stats.y + 112.0f, 16.0f, MUTED);
-    drawText(state, stats.x + 108.0f, stats.y + 112.0f, 16.0f, stateColor, true);
+    row("front", to_string(front), stats.y + 40.0f, valueColor);
+    row("rear", to_string(rear), stats.y + 64.0f, valueColor);
+    row("count", to_string(::count), stats.y + 88.0f, valueColor);
+    row("MAX", to_string(MAX), stats.y + 112.0f, valueColor);
+    row("queue[front]", isempty() ? "-" : to_string(queue[front]),
+        stats.y + 136.0f, valueColor);
+    row("queue[rear]", isempty() ? "-" : to_string(queue[rear]),
+        stats.y + 160.0f, valueColor);
+    row("state", state, stats.y + 184.0f, stateColor);
 
     float ratio = (float)size / (float)MAX;
-    DrawRectangleRounded(Rectangle{ stats.x + 16.0f, stats.y + 132.0f,
+    DrawRectangleRounded(Rectangle{ stats.x + 16.0f, stats.y + 202.0f,
                                     stats.width - 32.0f, 6.0f },
                          0.5f, 8, Color{ 15, 19, 28, 255 });
     if (ratio > 0.0f) {
-        DrawRectangleRounded(Rectangle{ stats.x + 16.0f, stats.y + 132.0f,
+        DrawRectangleRounded(Rectangle{ stats.x + 16.0f, stats.y + 202.0f,
                                         (stats.width - 32.0f) * ratio, 6.0f },
                              0.5f, 8, ACCENT);
     }
-
-    drawText("FIFO", 880.0f, 614.0f, 18.0f, TEXT, true);
-    drawText("First in, first out.", 880.0f, 636.0f, 15.0f, MUTED);
 
     DrawCircle(888, 668, 5.0f, FRONT_COLOR);
     drawText("front", 902.0f, 660.0f, 15.0f, MUTED);

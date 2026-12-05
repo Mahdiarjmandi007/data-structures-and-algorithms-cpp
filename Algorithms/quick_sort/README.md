@@ -2,35 +2,80 @@
 
 > Part of the [Data Structures and Algorithms in C++](../../README.md) collection.
 
-> **Version:** CLI only. This folder does not include a UI version.
-
 ## Overview
 
 **Quick sort** is a divide-and-conquer sorting algorithm. It chooses a **pivot**, partitions the array so that elements smaller than the pivot are on its left and larger elements are on its right, then recursively sorts the two partitions.
 
-This implementation uses the **Lomuto partition scheme** with the **last element as the pivot**. It is wrapped in an interactive menu: the user enters a list, the program sorts a copy of it, and both the original and sorted lists can be displayed.
+This implementation uses the **Lomuto partition scheme** with the **last element as the pivot**. This folder contains the original console menu in `CLI/quick_sort.cpp` and a separate raylib GUI in `GUI/gui.cpp` that calls an exact copy of the same functions from `GUI/quick_sort.h` and animates the elements to their sorted positions.
+
+## Two Versions
+
+- **CLI version (`CLI/quick_sort.cpp`)** — the original console program, written without AI. It is the reference implementation; use it to study `partitions`, the pivot choice, the recursive calls, and the menu loop.
+- **UI version (`GUI/gui.cpp` + `GUI/quick_sort.h`)** — a separate raylib program, generated entirely with AI as a visual copy of the CLI operations. It is the best place to see **what the algorithm does**: the original order, the sorted result, and values moving to their final positions.
+
+The two versions are independent: separate source files, separate executables (`quick_sort.exe` vs `gui.exe`), and no runtime dependency. The original `.cpp` file is unchanged.
+
+## Preview
+
+![Quick sort animation](demo.gif)
+
+*Step-by-step preview: choosing the first pivot and animating its partition. The actual UI continues through every range.*
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| [`quick_sort.cpp`](quick_sort.cpp) | Complete implementation: partition, recursive quick sort, and menu |
+| [`CLI/quick_sort.cpp`](CLI/quick_sort.cpp) | Original console program: partition, recursive quick sort, and menu (unchanged) |
+| [`GUI/quick_sort.h`](GUI/quick_sort.h) | Header copy of the existing functions, used by the GUI |
+| [`GUI/gui.cpp`](GUI/gui.cpp) | raylib visualizer: bar chart, original/sorted lists, controls, and animation |
+| [`GUI/build_gui.bat`](GUI/build_gui.bat) | Windows/MinGW build script for `gui.exe` |
 
 ## Build and Run
 
+### Console version
+
 ```bash
-g++ -std=c++17 quick_sort.cpp -o quick_sort
-./quick_sort
+g++ -std=c++17 CLI/quick_sort.cpp -o CLI/quick_sort
+./CLI/quick_sort
 ```
 
 On Windows:
 
 ```powershell
-g++ -std=c++17 quick_sort.cpp -o quick_sort.exe
-.\quick_sort.exe
+g++ -std=c++17 CLI/quick_sort.cpp -o CLI/quick_sort.exe
+.\CLI\quick_sort.exe
+```
+
+### GUI version
+
+The GUI uses [raylib](https://www.raylib.com/) 6.2 and MinGW-w64 on Windows:
+
+```bat
+cd Algorithms\quick_sort\GUI
+build_gui.bat
+gui.exe
+```
+
+If raylib is installed elsewhere, set `RAYLIB_HOME` before building:
+
+```bat
+cd Algorithms\quick_sort\GUI
+set RAYLIB_HOME=C:\path\to\raylib
+build_gui.bat
+```
+
+The script outputs `gui.exe` in the same folder. It does not modify or rebuild the console `quick_sort.exe`.
+
+Optional runtime flags:
+
+```bat
+gui.exe --demo          REM start with 5, 3, 8, 1, 2
+gui.exe --smoke-test    REM draw 30 frames and exit
 ```
 
 ## How to Use
+
+### Console menu
 
 ```text
 **********Menu**********
@@ -81,7 +126,30 @@ Sorted List: 1 2 3 5 8
 3.Exit
 ```
 
+### GUI
+
+The GUI shows a bar chart, an original/sorted summary, and a controls panel:
+
+- Type a whitespace/comma-separated list and press **Enter** or click **Sort**.
+- The list is parsed with the existing `create_primary_list`, then `quick_sort` sorts a copy.
+- The UI plays the algorithm **step by step**:
+  1. **Choose pivot** — highlights the last element of the current range.
+  2. **Partition** — calls the existing `partitions()` function and animates the values into their partitioned order.
+  3. The pivot's final index is highlighted, then the left and right ranges continue.
+- Use **Space** to pause/resume and the **Right arrow** to advance one step manually.
+- When all steps finish, the chart turns green and a `sorted` badge appears.
+- A live **Variable Watch** shows `step`, `phase`, `low`, `high`, `pivot value`, `pivot index`, `pivot final`, and `n`; the values flash whenever the step changes.
+- The info panel below the chart shows the original list and the sorted result.
+- The UI displays up to **20 values**; the CLI has no such display limit.
+- The bottom-right corner shows `average O(n log n) | worst O(n^2)`.
+
+The step player calls the existing `partitions()` function for each range. The animation shows the partition result (values moving into place), not each individual swap inside `partitions()`. The internal `i`/`j` loop variables are not exposed by `partitions()`. For per-swap animation or an `i`/`j` watch, a swap log or callback would be needed.
+
 ## How It Works
+
+### Shared operations
+
+The functions are defined exactly as before in `CLI/quick_sort.cpp`. `GUI/quick_sort.h` is a copy of those definitions created for the GUI, and `GUI/gui.cpp` includes it. The GUI calls the existing `create_primary_list` and `quick_sort` functions; it does not reimplement the partition or recursion. No new quick-sort functions were needed.
 
 ### `create_primary_list(int number, vector<int>& list)`
 
@@ -171,6 +239,18 @@ The menu loop reads a choice:
 - `3` exits.
 - Any other choice prints a red warning message.
 
+### GUI (`GUI/gui.cpp`)
+
+The raylib program has a bar-chart panel, an original/sorted panel, a controls panel, and a status bar:
+
+- `update()` reads the list input, Enter, and the Sort button. It calls the existing `create_primary_list` and `quick_sort` functions.
+- `drawChart()` scales the bars from the smallest to largest value (including a zero baseline for negative values) and labels each bar.
+- `doSort()` parses the list, sorts a copy, then uses `buildMoves()` to match values in the original and sorted arrays. Each bar is drawn at an interpolated x-position, so the values move to their sorted order.
+- The UI does not call `partitions()` directly or reimplement the recursion; the animation is based on the before/after arrays.
+- The UI displays up to 20 values; larger inputs should use the CLI.
+
+> The GUI code was generated with AI; the quick-sort functions and console program are the author's original work. See the main [AI Assistance](../../README.md#ai-assistance) note.
+
 ## Complexity Summary
 
 | Case | Time | Recursion space |
@@ -193,7 +273,11 @@ Randomized or median-of-three pivot selection reduces the chance of this behavio
 
 ## Notes and Limitations
 
-- **`0` is a sentinel:** it terminates input and cannot be sorted as a value.
+- **GUI is a separate front end:** `GUI/gui.cpp` includes the copied functions in `GUI/quick_sort.h`, while the original console program in `CLI/quick_sort.cpp` remains unchanged.
+- **AI-generated UI:** the raylib interface and bar animation were generated with AI; the quick-sort functions and console program are the author's original work. No new quick-sort functions were needed.
+- **Animation is partition-based:** the step player calls the existing `partitions()` for each range and animates the before/after partition result. Individual swaps inside `partitions()` are not exposed as events. A per-swap animation would need a swap log or callback in those functions.
+- **Display limit:** the UI shows up to 20 values; the CLI has no such display limit.
+- **`0` is a sentinel:** it terminates CLI input and is ignored by `create_primary_list` in the UI, so `0` cannot be sorted as a value.
 - **Pivot choice:** always the last element, so sorted and reverse-sorted inputs hit the worst case.
 - **Recursion depth:** worst-case depth is `O(n)`, which could overflow the stack for very large inputs.
 - **Not stable:** equal elements may be reordered.
@@ -203,7 +287,7 @@ Randomized or median-of-three pivot selection reduces the chance of this behavio
 - **Empty input:** if the first value is `0`, both lists are empty. `display_list` prints blank lines, and sorting is skipped because `n > 1` is false.
 - **Menu input errors:** non-numeric input can leave `cin` in a failed state; the `default` branch only handles out-of-range numeric choices.
 - **Cosmetic warning typo:** the message says `"Warninng!!!"`.
-- **No step-by-step visualization:** the partition trace exists in this README, but the program only prints the final result.
+- **No step-by-step visualization in the CLI:** the console program only prints the final result; the UI provides the step player.
 
 ## What This Teaches
 

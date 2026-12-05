@@ -63,6 +63,8 @@ struct AppState {
 
     Animation anim;
     float pulse = 0.0f;
+    int lastTop = -1;
+    float varFlash = 0.0f;
 
     bool quit = false;
     bool smokeTest = false;
@@ -228,7 +230,7 @@ static Rectangle peekButton() {
 }
 
 static Rectangle statsPanel() {
-    return Rectangle{ 780.0f, 380.0f, 284.0f, 150.0f };
+    return Rectangle{ 780.0f, 380.0f, 284.0f, 200.0f };
 }
 
 static Rectangle slotRect(int visualIndex) {
@@ -309,6 +311,7 @@ static void doPeek() {
 
     peek();
     app.pulse = 1.0f;
+    app.varFlash = 1.0f;
     setStatus("Top value: " + to_string(stack[top]), INFO);
 }
 
@@ -329,6 +332,14 @@ static void update() {
 
     if (app.pulse > 0.0f) {
         app.pulse = clampf(app.pulse - dt * 1.8f, 0.0f, 1.0f);
+    }
+
+    if (top != app.lastTop) {
+        app.lastTop = top;
+        app.varFlash = 1.0f;
+    }
+    if (app.varFlash > 0.0f) {
+        app.varFlash = clampf(app.varFlash - dt * 2.0f, 0.0f, 1.0f);
     }
 
     int character = 0;
@@ -538,41 +549,49 @@ static void drawControlsPanel() {
     DrawRectangleRounded(stats, 0.05f, 10, PANEL_ALT);
     DrawRectangleRoundedLinesEx(stats, 0.05f, 10, 1.0f, BORDER);
 
-    drawText("STATISTICS", stats.x + 16.0f, stats.y + 12.0f, 16.0f, MUTED, true);
+    Color liveColor = app.varFlash > 0.0f ? TOP_COLOR : MUTED;
+    drawText("VARIABLE WATCH", stats.x + 16.0f, stats.y + 12.0f, 15.0f,
+             MUTED, true);
+    DrawCircle(stats.x + stats.width - 54.0f, stats.y + 20.0f, 4.0f, liveColor);
+    drawText("LIVE", stats.x + stats.width - 44.0f, stats.y + 13.0f, 11.0f,
+             liveColor, true);
 
     int size = top + 1;
     string state = (top == -1) ? "Empty" : (size >= MAX ? "Full" : "Ready");
     Color stateColor = (top == -1) ? MUTED : (size >= MAX ? ERROR : SUCCESS);
+    Color valueColor = app.varFlash > 0.0f ? TOP_COLOR : TEXT;
 
-    drawText("Size", stats.x + 16.0f, stats.y + 40.0f, 16.0f, MUTED);
-    drawText(to_string(size) + " / " + to_string(MAX),
-             stats.x + 130.0f, stats.y + 40.0f, 16.0f, TEXT, true);
+    auto row = [&](const string& label, const string& value, float y,
+                   Color color) {
+        drawText(label, stats.x + 16.0f, y, 15.0f, MUTED);
+        drawText(value, stats.x + 150.0f, y, 15.0f, color, true);
+    };
 
-    drawText("Top index", stats.x + 16.0f, stats.y + 66.0f, 16.0f, MUTED);
-    drawText(top >= 0 ? to_string(top) : "-",
-             stats.x + 130.0f, stats.y + 66.0f, 16.0f, TEXT, true);
-
-    drawText("State", stats.x + 16.0f, stats.y + 92.0f, 16.0f, MUTED);
-    drawText(state, stats.x + 130.0f, stats.y + 92.0f, 16.0f, stateColor, true);
+    row("top", top >= 0 ? to_string(top) : "-1", stats.y + 40.0f, valueColor);
+    row("size = top + 1", to_string(size), stats.y + 64.0f, valueColor);
+    row("MAX", to_string(MAX), stats.y + 88.0f, valueColor);
+    row("stack[top]", top >= 0 ? to_string(stack[top]) : "-",
+        stats.y + 112.0f, valueColor);
+    row("state", state, stats.y + 136.0f, stateColor);
 
     float ratio = (float)size / (float)MAX;
-    DrawRectangleRounded(Rectangle{ stats.x + 16.0f, stats.y + 122.0f,
+    DrawRectangleRounded(Rectangle{ stats.x + 16.0f, stats.y + 164.0f,
                                     stats.width - 32.0f, 8.0f },
                          0.5f, 8, Color{ 15, 19, 28, 255 });
     if (ratio > 0.0f) {
-        DrawRectangleRounded(Rectangle{ stats.x + 16.0f, stats.y + 122.0f,
+        DrawRectangleRounded(Rectangle{ stats.x + 16.0f, stats.y + 164.0f,
                                         (stats.width - 32.0f) * ratio, 8.0f },
                              0.5f, 8, ACCENT);
     }
 
-    drawText("LIFO", 780.0f, 556.0f, 18.0f, TEXT, true);
-    drawText("Last in, first out.", 780.0f, 578.0f, 16.0f, MUTED);
+    drawText("LIFO", 780.0f, 598.0f, 18.0f, TEXT, true);
+    drawText("Last in, first out.", 780.0f, 620.0f, 16.0f, MUTED);
 
-    DrawCircle(788, 618, 5.0f, TOP_COLOR);
-    drawText("top element", 802.0f, 609.0f, 16.0f, MUTED);
+    DrawCircle(788, 650, 5.0f, TOP_COLOR);
+    drawText("top element", 802.0f, 643.0f, 15.0f, MUTED);
 
-    DrawCircle(788, 642, 5.0f, CARD_COLOR);
-    drawText("stack value", 802.0f, 633.0f, 16.0f, MUTED);
+    DrawCircle(788, 674, 5.0f, CARD_COLOR);
+    drawText("stack value", 802.0f, 667.0f, 15.0f, MUTED);
 }
 
 static void drawBottomBar() {

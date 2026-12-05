@@ -2,7 +2,7 @@
 
 > Part of the [Data Structures and Algorithms in C++](../../README.md) collection.
 
-> **Status: algorithm core not implemented yet.** The graph model and a graph builder GUI exist, but the GUI in this folder is currently an unmodified copy of the Kruskal GUI, and `main.cpp` is still a placeholder. There is no Prim computation or Prim-specific visualization yet.
+> **Status: algorithm core not implemented yet.** The graph model and a graph builder GUI exist, but the GUI in this folder is currently an unmodified copy of the Kruskal GUI, and `CLI/main.cpp` is still a placeholder. There is no Prim computation or Prim-specific visualization yet.
 
 ## Overview
 
@@ -23,8 +23,8 @@ This folder currently contains a copy of the Kruskal graph model and GUI. The ac
 
 This folder has two separate front ends, but they are **not equivalent yet**:
 
-- **UI version (`gui.cpp`)** — the AI-generated raylib graph builder. It is currently an unmodified copy of the Kruskal GUI and still shows Kruskal labels.
-- **CLI version (`main.cpp`)** — reserved for the author's hand-written Prim implementation. It is currently a placeholder.
+- **UI version (`GUI/gui.cpp`)** — the AI-generated raylib graph builder. It is currently an unmodified copy of the Kruskal GUI and still shows Kruskal labels.
+- **CLI version (`CLI/main.cpp`)** — reserved for the author's hand-written Prim implementation. It is currently a placeholder.
 
 Unlike Stack and Queue, the CLI core is not implemented and the UI is not a copy of it; the UI is a graph builder, not a Prim visualizer. See [Current algorithm status](#current-algorithm-status) for details.
 
@@ -38,12 +38,13 @@ Unlike Stack and Queue, the CLI core is not implemented and the UI is not a copy
 
 | File | Purpose | Status |
 | --- | --- | --- |
-| [`graph.h`](graph.h) | Shared `Edge`/`Graph` model and graph operations | Implemented (copy of the Kruskal version) |
-| [`gui.cpp`](gui.cpp) | raylib graph builder GUI | Implemented, but still the Kruskal UI (AI-generated) |
-| [`main.cpp`](main.cpp) | Placeholder for the Prim implementation | Not implemented |
-| [`build_gui.bat`](build_gui.bat) | Windows/MinGW build script for `gui.exe` | Implemented |
+| [`CLI/graph.h`](CLI/graph.h) | Shared `Edge`/`Graph` model and graph operations (console side) | Implemented (copy of the Kruskal version) |
+| [`CLI/main.cpp`](CLI/main.cpp) | Placeholder for the Prim implementation | Not implemented |
+| [`GUI/graph.h`](GUI/graph.h) | Same graph model used by the GUI | Implemented (copy) |
+| [`GUI/gui.cpp`](GUI/gui.cpp) | raylib graph builder GUI | Implemented, but still the Kruskal UI (AI-generated) |
+| [`GUI/build_gui.bat`](GUI/build_gui.bat) | Windows/MinGW build script for `gui.exe` | Implemented |
 
-A built `gui.exe` may exist locally, but `*.exe` is ignored by `.gitignore`, so it is not part of the committed repository.
+A built `GUI/gui.exe` may exist locally, but `*.exe` is ignored by `.gitignore`, so it is not part of the committed repository.
 
 ## Build and Run
 
@@ -56,7 +57,7 @@ A built `gui.exe` may exist locally, but `*.exe` is ignored by `.gitignore`, so 
 ### Build
 
 ```bat
-cd Algorithms\prim
+cd Algorithms\prim\GUI
 build_gui.bat
 ```
 
@@ -68,13 +69,14 @@ The script defaults to:
 Set `RAYLIB_HOME` if raylib is installed elsewhere:
 
 ```bat
+cd Algorithms\prim\GUI
 set RAYLIB_HOME=C:\path\to\raylib
 build_gui.bat
 ```
 
 ### Run
 
-If a `gui.exe` is already present in the folder, you can run it directly. Otherwise build it with `build_gui.bat` first.
+If a `gui.exe` is already present in the `GUI` folder, you can run it directly. Otherwise build it with `GUI\build_gui.bat` first.
 
 ```bat
 gui.exe
@@ -89,7 +91,7 @@ gui.exe --smoke-test    REM draw 30 frames and exit
 
 ## Current GUI (Copied from Kruskal)
 
-> **This is important:** `gui.cpp` in this folder is currently an exact copy of `Algorithms/kruskal/gui.cpp`. The window title is still `"Graph Builder - Kruskal"` and the subtitle still says `"Kruskal visualizer"`. The controls build a weighted graph; they do not run Prim.
+> **This is important:** `GUI/gui.cpp` in this folder is currently an exact copy of `Algorithms/kruskal/GUI/gui.cpp`. The window title is still `"Graph Builder - Kruskal"` and the subtitle still says `"Kruskal visualizer"`. The controls build a weighted graph; they do not run Prim.
 
 ### Setup screen
 
@@ -256,7 +258,7 @@ Each edge can be pushed at most twice (once from each endpoint), so the heap hol
 
 ### Example trace
 
-Using the demo graph from `gui.cpp`:
+Using the demo graph from `GUI/gui.cpp`:
 
 ```text
 (0,1,4)  (1,2,8)  (2,3,7)  (3,4,9)  (4,5,10)  (5,0,6)
@@ -313,8 +315,8 @@ The current graph model already stores `O(V + E)` data, but it must be converted
 ### Project structure
 
 - `graph.h` is duplicated between the Kruskal and Prim folders. A shared header (or a common library) would avoid divergence.
-- `gui.cpp` is also duplicated. Prim-specific controls should eventually replace the copied Kruskal UI.
-- The placeholder comments in `main.cpp` still describe Kruskal steps (`sort edges by weight`, `disjoint set`, `kruskal()`), confirming that the folder is a copy waiting to be adapted.
+- `GUI/gui.cpp` is also duplicated. Prim-specific controls should eventually replace the copied Kruskal UI.
+- The placeholder comments in `CLI/main.cpp` still describe Kruskal steps (`sort edges by weight`, `disjoint set`, `kruskal()`), confirming that the folder is a copy waiting to be adapted.
 
 ## Kruskal vs. Prim
 
@@ -334,7 +336,7 @@ Both algorithms produce an MST with the same total weight when all edge weights 
 
 ### Current algorithm status
 
-- **`main.cpp` is a placeholder.** It includes `graph.h` and contains no Prim function, no key/parent arrays, and no output.
+- **`CLI/main.cpp` is a placeholder.** It includes `graph.h` and contains no Prim function, no key/parent arrays, and no output.
 - The GUI does not execute Prim, does not show a start vertex, and does not highlight an MST.
 - The GUI window and footer text still identify the application as Kruskal.
 - The `--demo` and `--smoke-test` modes only exercise graph creation and edge drawing.
@@ -351,7 +353,7 @@ Both algorithms produce an MST with the same total weight when all edge weights 
 
 ### GUI caveats
 
-- The UI code (`gui.cpp` and `build_gui.bat`, including layout, drawing, input, and build configuration) was **generated entirely with AI**. The graph model in `graph.h` is the author's shared graph implementation. The Prim algorithm itself is the author's pending work. For the AI disclosure and reasoning, see the [AI Assistance](../../README.md#ai-assistance) section in the main README.
+- The UI code (`GUI/gui.cpp` and `GUI/build_gui.bat`, including layout, drawing, input, and build configuration) was **generated entirely with AI**. The graph model in `graph.h` is the author's shared graph implementation. The Prim algorithm itself is the author's pending work. For the AI disclosure and reasoning, see the [AI Assistance](../../README.md#ai-assistance) section in the main README.
 - The copied UI still contains Kruskal strings and Kruskal-oriented layout choices.
 - Fonts are loaded from Windows paths with a raylib default fallback.
 - The window is fixed at `1180 × 760`.
@@ -368,7 +370,7 @@ Both algorithms produce an MST with the same total weight when all edge weights 
 - [ ] Add start-vertex selection
 - [ ] Implement key/parent/visited arrays
 - [ ] Implement `prim()`
-- [ ] Console program in `main.cpp`
+- [ ] Console program in `CLI/main.cpp`
 - [ ] MST edge highlighting and total weight
 - [ ] Step-by-step animation
 - [ ] Disconnected-graph handling

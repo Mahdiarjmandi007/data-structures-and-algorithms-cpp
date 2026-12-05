@@ -109,23 +109,51 @@ data-structures-and-algorithms-cpp
 │
 ├── Algorithms
 │   ├── binary-search
+│   │   ├── CLI
+│   │   └── README.md
 │   ├── quick_sort
+│   │   ├── CLI
+│   │   ├── GUI
+│   │   └── README.md
 │   ├── kruskal
+│   │   ├── CLI
+│   │   ├── GUI
+│   │   └── README.md
 │   └── prim
+│       ├── CLI
+│       ├── GUI
+│       └── README.md
 │
 ├── Data_structurs
 │   ├── circular-linked-list
+│   │   ├── CLI
+│   │   ├── GUI
+│   │   └── README.md
 │   ├── complete-binary-tree
+│   │   ├── CLI
+│   │   └── README.md
 │   ├── hash-table-open-addressing
+│   │   ├── CLI
+│   │   ├── GUI
+│   │   └── README.md
 │   ├── heap
+│   │   ├── CLI
+│   │   ├── GUI
+│   │   └── README.md
 │   ├── queue
+│   │   ├── CLI
+│   │   ├── GUI
+│   │   └── README.md
 │   └── stack
+│       ├── CLI
+│       ├── GUI
+│       └── README.md
 │
 ├── LICENSE
 └── README.md
 ```
 
-Every folder contains its own `README.md`.
+Every topic folder contains its own `README.md`. Each `CLI/` or `GUI/` folder contains the source, header, and build files for that version; preview GIF/PNG files stay next to the topic README.
 
 ## Contributing, Contact, and Teaching Use
 

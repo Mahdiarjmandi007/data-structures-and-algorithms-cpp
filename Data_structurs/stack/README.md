@@ -6,14 +6,14 @@
 
 A **stack** is a linear data structure that follows **LIFO** (Last In, First Out) order: the most recently pushed element is the first one popped. This implementation uses a fixed-size array of 100 integers and an integer `top` that points to the last inserted element.
 
-The implementation has two front ends: the original console menu in `stack.cpp`, and a **raylib GUI** in `gui.cpp` that uses a copy of the same stack operations from `stack.h`. The GUI adds a visual stack, push/pop animations, and a clean control panel without changing the original console program.
+The implementation has two front ends: the original console menu in `CLI/stack.cpp`, and a **raylib GUI** in `GUI/gui.cpp` that uses a copy of the same stack operations from `GUI/stack.h`. The GUI adds a visual stack, push/pop animations, and a clean control panel without changing the original console program.
 
 ## Two Versions
 
 This folder contains two completely separate front ends:
 
-- **CLI version (`stack.cpp`)** — the original console program, written without AI. It is the reference implementation; use it to study how the stack is implemented in code (functions, array, `top`, overflow/underflow, menu loop).
-- **UI version (`gui.cpp` + `stack.h`)** — a separate raylib program, generated entirely with AI as a visual copy of the CLI operations. It is the best place to see **what the stack does**: push/pop, LIFO order, the top element, empty/full states, and animations.
+- **CLI version (`CLI/stack.cpp`)** — the original console program, written without AI. It is the reference implementation; use it to study how the stack is implemented in code (functions, array, `top`, overflow/underflow, menu loop).
+- **UI version (`GUI/gui.cpp` + `GUI/stack.h`)** — a separate raylib program, generated entirely with AI as a visual copy of the CLI operations. It is the best place to see **what the stack does**: push/pop, LIFO order, the top element, empty/full states, and animations.
 
 The two versions are independent: separate source files, separate executables (`stack.exe` vs `gui.exe`), and no runtime dependency. The CLI version is unchanged.
 
@@ -27,25 +27,25 @@ The two versions are independent: separate source files, separate executables (`
 
 | File | Purpose |
 | --- | --- |
-| [`stack.cpp`](stack.cpp) | Original console program: array stack, operations, and menu (unchanged) |
-| [`stack.h`](stack.h) | Header copy of the existing stack globals and functions, used by the GUI |
-| [`gui.cpp`](gui.cpp) | raylib visualizer: stack drawing, input, and push/pop animations |
-| [`build_gui.bat`](build_gui.bat) | Windows/MinGW build script for `gui.exe` |
+| [`CLI/stack.cpp`](CLI/stack.cpp) | Original console program: array stack, operations, and menu (unchanged) |
+| [`GUI/stack.h`](GUI/stack.h) | Header copy of the existing stack globals and functions, used by the GUI |
+| [`GUI/gui.cpp`](GUI/gui.cpp) | raylib visualizer: stack drawing, input, and push/pop animations |
+| [`GUI/build_gui.bat`](GUI/build_gui.bat) | Windows/MinGW build script for `gui.exe` |
 
 ## Build and Run
 
 ### Console version
 
 ```bash
-g++ -std=c++17 stack.cpp -o stack
-./stack
+g++ -std=c++17 CLI/stack.cpp -o CLI/stack
+./CLI/stack
 ```
 
 On Windows:
 
 ```powershell
-g++ -std=c++17 stack.cpp -o stack.exe
-.\stack.exe
+g++ -std=c++17 CLI/stack.cpp -o CLI/stack.exe
+.\CLI\stack.exe
 ```
 
 > The console program calls `system("cls")` to clear the screen. That works on Windows; on Linux/macOS replace it with `system("clear")` in your local copy.
@@ -55,7 +55,7 @@ g++ -std=c++17 stack.cpp -o stack.exe
 The GUI uses [raylib](https://www.raylib.com/) 6.2 and MinGW-w64 on Windows:
 
 ```bat
-cd Data_structurs\stack
+cd Data_structurs\stack\GUI
 build_gui.bat
 gui.exe
 ```
@@ -63,6 +63,7 @@ gui.exe
 If raylib is installed elsewhere, set `RAYLIB_HOME` before building:
 
 ```bat
+cd Data_structurs\stack\GUI
 set RAYLIB_HOME=C:\path\to\raylib
 build_gui.bat
 ```
@@ -137,13 +138,13 @@ The GUI shows the stack vertically: the bottom of the stack is at the bottom of 
 | Peek | Click **Peek** or press **K** |
 | Quit | **Esc** or close the window |
 
-The **Push** animation slides a new card in from the right. **Pop** moves the removed card out to the right and fades it. The right panel shows the current size, top index, state (Empty / Ready / Full), and a capacity bar. The bottom bar reports the result of the last operation.
+The **Push** animation slides a new card in from the right. **Pop** moves the removed card out to the right and fades it. The right panel includes a live **Variable Watch** showing `top`, `size = top + 1`, `MAX`, `stack[top]`, and the state; the values flash when `top` changes. A capacity bar is shown below the variables. The bottom bar reports the result of the last operation.
 
 ## How It Works
 
 ### Shared operations
 
-The functions and globals are defined exactly as before in `stack.cpp`. `stack.h` is a copy of those definitions created for the GUI, and `gui.cpp` includes it. The GUI calls the existing `push()`, `pop()`, and `peek()` functions, and reads `stack[]` and `top` only to draw the current state. No stack logic was changed.
+The functions and globals are defined exactly as before in `CLI/stack.cpp`. `GUI/stack.h` is a copy of those definitions created for the GUI, and `GUI/gui.cpp` includes it. The GUI calls the existing `push()`, `pop()`, and `peek()` functions, and reads `stack[]` and `top` only to draw the current state. No stack logic was changed.
 
 `display()` is still used by the console version. The GUI does not call it because it draws the stack visually instead.
 
@@ -204,7 +205,7 @@ Time: **O(n)**, where `n` is the number of elements.
 
 The `while (1)` loop prints the menu, reads a choice, and dispatches it through a `switch`. After each operation it prints the boolean result, displays the stack, waits for a character, and clears the screen.
 
-### GUI (`gui.cpp`)
+### GUI (`GUI/gui.cpp`)
 
 The raylib program has a single screen with a top title bar, a stack panel, a controls panel, and a status bar:
 
@@ -228,7 +229,7 @@ The raylib program has a single screen with a top title bar, a stack panel, a co
 ## Notes and Limitations
 
 - **Fixed capacity:** `MAX` is 100. There is no dynamic resizing.
-- **GUI is a separate front end:** `gui.cpp` includes the copied operations in `stack.h`, while the original console program in `stack.cpp` remains unchanged.
+- **GUI is a separate front end:** `GUI/gui.cpp` includes the copied operations in `GUI/stack.h`, while the original console program in `CLI/stack.cpp` remains unchanged.
 - **AI-generated UI:** the raylib interface and animations were generated with AI; the stack operations are the author's original hand-written code.
 - **Global state:** `stack` and `top` are global variables. A class-based version would keep them as members.
 - **Pop does not return a value:** the console menu only reports success/failure. The GUI records the top value before calling `pop()` so it can animate the removed card.

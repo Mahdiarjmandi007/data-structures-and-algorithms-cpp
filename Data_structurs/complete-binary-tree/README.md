@@ -14,20 +14,20 @@ The program does not use a menu. It reads the root value first, then keeps readi
 
 | File | Purpose |
 | --- | --- |
-| [`complete-binary-tree.cpp`](complete-binary-tree.cpp) | Complete implementation: node, insertion queue, height, and tree printing |
+| [`CLI/complete-binary-tree.cpp`](CLI/complete-binary-tree.cpp) | Complete implementation: node, insertion queue, height, and tree printing |
 
 ## Build and Run
 
 ```bash
-g++ -std=c++17 complete-binary-tree.cpp -o complete-tree
-./complete-tree
+g++ -std=c++17 CLI/complete-binary-tree.cpp -o CLI/complete-tree
+./CLI/complete-tree
 ```
 
 On Windows:
 
 ```powershell
-g++ -std=c++17 complete-binary-tree.cpp -o complete-tree.exe
-.\complete-tree.exe
+g++ -std=c++17 CLI/complete-binary-tree.cpp -o CLI/complete-tree.exe
+.\CLI\complete-tree.exe
 ```
 
 ## How to Use

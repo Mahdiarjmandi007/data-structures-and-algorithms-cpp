@@ -4,7 +4,7 @@
 
 > **Author's note:** The linked-list operations were written by me (Mahdi Arjmandi). The raylib UI was generated with AI. See the [AI Assistance](../../README.md#ai-assistance) section in the main README.
 
-> **Version:** CLI + UI. The CLI remains the reference implementation. The raylib GUI uses an exact copy of the same operations from `circular-linked-list.h`; `circular-linked-list.cpp` is unchanged.
+> **Version:** CLI + UI. The CLI remains the reference implementation. The raylib GUI uses an exact copy of the same operations from `GUI/circular-linked-list.h`; `CLI/circular-linked-list.cpp` is unchanged.
 
 ## Overview
 
@@ -16,30 +16,30 @@ This implementation stores integers in a global singly linked list and provides 
 
 ![Circular linked list visualizer](screenshot.png)
 
-*Teaching view during Delete Value: the target node is shown in red above the row while step 2 explains `prev->next = target->next`. Every card shows `data` and the address stored in `next`; the HEAD card and the dashed last-to-head arrow show the circular structure.*
+*Current teaching view with the live Variable Watch panel: head/data/next addresses, tail/next, length, and the circular-link flag update with each operation.*
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| [`circular-linked-list.cpp`](circular-linked-list.cpp) | Complete CLI implementation: node structure, operations, and menu. Unchanged by the GUI. |
-| [`circular-linked-list.h`](circular-linked-list.h) | Exact copy of the list operations, used by the GUI |
-| [`gui.cpp`](gui.cpp) | raylib visualizer with node-change animations |
-| [`build_gui.bat`](build_gui.bat) | Windows/MinGW build script for `gui.exe` |
+| [`CLI/circular-linked-list.cpp`](CLI/circular-linked-list.cpp) | Complete CLI implementation: node structure, operations, and menu. Unchanged by the GUI. |
+| [`GUI/circular-linked-list.h`](GUI/circular-linked-list.h) | Exact copy of the list operations, used by the GUI |
+| [`GUI/gui.cpp`](GUI/gui.cpp) | raylib visualizer with node-change animations |
+| [`GUI/build_gui.bat`](GUI/build_gui.bat) | Windows/MinGW build script for `gui.exe` |
 | [`screenshot.png`](screenshot.png) | Current GUI preview |
 
 ## Build and Run
 
 ```bash
-g++ -std=c++17 circular-linked-list.cpp -o circular-list
-./circular-list
+g++ -std=c++17 CLI/circular-linked-list.cpp -o CLI/circular-list
+./CLI/circular-list
 ```
 
 On Windows:
 
 ```powershell
-g++ -std=c++17 circular-linked-list.cpp -o circular-list.exe
-.\circular-list.exe
+g++ -std=c++17 CLI/circular-linked-list.cpp -o CLI/circular-list.exe
+.\CLI\circular-list.exe
 ```
 
 > The menu uses `system("cls")`, which is Windows-specific. On Linux/macOS, replace it with `system("clear")` in your local copy.
@@ -49,7 +49,7 @@ g++ -std=c++17 circular-linked-list.cpp -o circular-list.exe
 Requirements: Windows, MinGW-w64 `g++` with C++17, and raylib 6.2.
 
 ```bat
-cd Data_structurs\circular-linked-list
+cd Data_structurs\circular-linked-list\GUI
 build_gui.bat
 gui.exe
 ```
@@ -136,6 +136,7 @@ link list:
 - **Enter** inserts at the end while the value field is active, or at the selected position while the position field is active.
 - Positions are 0-based. Insert accepts `0..length`; delete accepts `0..length - 1`.
 - The UI limit is 10 nodes so the two-field cards stay readable.
+- A live **Variable Watch** panel shows `head`, `head->data`, `head->next`, `length`, `tail`, `tail->next`, the `circular` flag, and the state. The values flash whenever `head` or the length changes.
 
 The list is drawn as a horizontal memory row, like a textbook pointer diagram:
 
@@ -184,7 +185,7 @@ node* head = NULL;
 
 There is no separate `tail` pointer. The last node is found by walking until `x->next == head`.
 
-`circular-linked-list.h` contains an exact copy of the operations for the GUI. `circular-linked-list.cpp` does not include the header and remains the original CLI version. The GUI performs every mutation through these copied functions; the only read-only access is a traversal of `head` to build drawing and animation snapshots, because the CLI has no function that returns the list contents.
+`GUI/circular-linked-list.h` contains an exact copy of the operations for the GUI. `CLI/circular-linked-list.cpp` does not include the header and remains the original CLI version. The GUI performs every mutation through these copied functions; the only read-only access is a traversal of `head` to build drawing and animation snapshots, because the CLI has no function that returns the list contents.
 
 ```text
 head
