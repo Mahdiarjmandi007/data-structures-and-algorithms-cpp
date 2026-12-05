@@ -80,6 +80,7 @@ struct AppState {
     int probeLen = 0;
     int changedIndex = -1;
     float pulse = 0.0f;
+    float varFlash = 0.0f;
 
     vector<LogEntry> log;
 
@@ -199,6 +200,15 @@ static int countTombstones() {
     return count;
 }
 
+static string stateName(State state) {
+    switch (state) {
+        case FILLED: return "filled";
+        case DELETED: return "deleted";
+        case EMPTY:
+        default: return "empty";
+    }
+}
+
 static void buildProbePath(int key, int stopIndex) {
     app.probeLen = 0;
     for (int i = 0; i < TABLESIZE; i++) {
@@ -279,7 +289,7 @@ static Rectangle controlsPanel() {
     return Rectangle{ 32.0f, 416.0f, 520.0f, 256.0f };
 }
 
-static Rectangle logPanel() {
+static Rectangle watchPanel() {
     return Rectangle{ 576.0f, 416.0f, 512.0f, 256.0f };
 }
 
@@ -329,6 +339,7 @@ static int applyInsert(int key) {
     app.bucketIndex = HashFunc(key);
     app.changedIndex = changed;
     app.pulse = changed >= 0 ? 1.0f : 0.0f;
+    app.varFlash = 1.0f;
 
     if (changed >= 0) {
         buildProbePath(key, changed);
@@ -365,6 +376,7 @@ static int applyDelete(int key) {
     app.bucketIndex = HashFunc(key);
     app.changedIndex = changed;
     app.pulse = changed >= 0 ? 1.0f : 0.0f;
+    app.varFlash = 1.0f;
 
     if (changed >= 0) {
         buildProbePath(key, changed);
@@ -468,6 +480,7 @@ static void clearTable() {
     app.probeLen = 0;
     app.changedIndex = -1;
     app.pulse = 0.0f;
+    app.varFlash = 1.0f;
     app.log.clear();
 }
 
@@ -572,6 +585,9 @@ static void update() {
 
     if (app.pulse > 0.0f) {
         app.pulse = clampf(app.pulse - dt * 1.8f, 0.0f, 1.0f);
+    }
+    if (app.varFlash > 0.0f) {
+        app.varFlash = clampf(app.varFlash - dt * 2.0f, 0.0f, 1.0f);
     }
 
     int character = 0;
@@ -796,45 +812,99 @@ static void drawControlsPanel() {
     drawLegendItem(300.0f, 612.0f, "hash bucket", INFO, 3);
 }
 
-static void drawLogPanel() {
-    Rectangle panel = logPanel();
+static void drawWatchPanel() {
+    Rectangle panel = watchPanel();
     DrawRectangleRounded(panel, 0.03f, 10, PANEL);
     DrawRectangleRoundedLinesEx(panel, 0.03f, 10, 1.0f, BORDER);
 
-    drawText("OPERATION LOG", 600.0f, 430.0f, 18.0f, MUTED, true);
+    bool flash = app.varFlash > 0.0f;
+    Color liveColor = flash ? PROBE : MUTED;
+    Color valueColor = flash ? PROBE : TEXT;
 
-    if (app.log.empty()) {
-        drawText("No operations yet.", 600.0f, 462.0f, 14.0f, MUTED);
-    } else {
-        for (size_t i = 0; i < app.log.size(); i++) {
-            float y = 462.0f + (float)i * 26.0f;
-            DrawCircle(606, (int)(y + 8.0f), 4.0f, app.log[i].color);
-            drawText(app.log[i].text, 618.0f, y, 14.0f, TEXT);
-        }
-    }
+    drawText("VARIABLE WATCH", 600.0f, 430.0f, 16.0f, MUTED, true);
+    DrawCircle(1048, 438, 4.0f, liveColor);
+    drawText("LIVE", 1058.0f, 431.0f, 11.0f, liveColor, true);
 
     int filled = countFilled();
     int tombstones = countTombstones();
+    int empty = countEmpty();
     int percent = filled * 100 / TABLESIZE;
 
-    drawText("LOAD FACTOR", 600.0f, 560.0f, 14.0f, MUTED, true);
-    string loadText = to_string(filled) + " / " + to_string(TABLESIZE) +
-                      " filled  (" + to_string(percent) + "%)";
-    drawText(loadText, 1064.0f - measureText(loadText, 14.0f, true), 560.0f, 14.0f, TEXT, true);
+    string lastKey = app.hasHash ? to_string(app.hashKey) : "-";
+    string hashIndex = app.hasHash ? to_string(app.bucketIndex) : "-";
+    string probes = app.hasHash ? to_string(app.probeLen) : "-";
+    string changed = app.changedIndex >= 0 ? to_string(app.changedIndex) : "-";
 
-    DrawRectangleRounded(Rectangle{ 600.0f, 584.0f, 464.0f, 10.0f }, 0.5f, 8,
+    string slotState = "-";
+    Color slotColor = MUTED;
+    if (app.changedIndex >= 0) {
+        State state = HashTable[app.changedIndex].state;
+        slotState = stateName(state);
+        if (state == FILLED) {
+            slotColor = SLOT_FILLED_LINE;
+        } else if (state == DELETED) {
+            slotColor = TOMB_TEXT;
+        }
+    }
+
+    auto field = [&](float labelX, float valueX, float y,
+                     const string& label, const string& value, Color color) {
+        drawText(label, labelX, y, 14.0f, MUTED);
+        drawText(value, valueX, y, 15.0f, color, true);
+    };
+
+    float leftLabelX = 600.0f;
+    float leftValueX = 736.0f;
+    float rightLabelX = 852.0f;
+    float rightValueX = 988.0f;
+
+    field(leftLabelX, leftValueX, 456.0f, "TABLESIZE",
+          to_string(TABLESIZE), valueColor);
+    field(rightLabelX, rightValueX, 456.0f, "filled",
+          to_string(filled), valueColor);
+
+    field(leftLabelX, leftValueX, 478.0f, "deleted",
+          to_string(tombstones), tombstones > 0 ? TOMB_TEXT : valueColor);
+    field(rightLabelX, rightValueX, 478.0f, "empty",
+          to_string(empty), valueColor);
+
+    field(leftLabelX, leftValueX, 500.0f, "load factor",
+          to_string(filled) + " / " + to_string(TABLESIZE) +
+          " (" + to_string(percent) + "%)",
+          valueColor);
+    field(rightLabelX, rightValueX, 500.0f, "last key",
+          lastKey, valueColor);
+
+    field(leftLabelX, leftValueX, 522.0f, "hash k%10",
+          hashIndex, valueColor);
+    field(rightLabelX, rightValueX, 522.0f, "probes",
+          probes, valueColor);
+
+    field(leftLabelX, leftValueX, 544.0f, "changed",
+          changed, valueColor);
+    field(rightLabelX, rightValueX, 544.0f, "slot state",
+          slotState, slotColor);
+
+    drawText("LOAD", 600.0f, 562.0f, 12.0f, MUTED, true);
+    DrawRectangleRounded(Rectangle{ 642.0f, 563.0f, 422.0f, 7.0f }, 0.5f, 8,
                          Color{ 15, 19, 28, 255 });
     if (filled > 0) {
-        DrawRectangleRounded(Rectangle{ 600.0f, 584.0f,
-                                        (464.0f * filled) / TABLESIZE, 10.0f },
+        DrawRectangleRounded(Rectangle{ 642.0f, 563.0f,
+                                        (422.0f * filled) / TABLESIZE, 7.0f },
                              0.5f, 8, ACCENT);
     }
 
-    drawText("Tombstones: " + to_string(tombstones), 600.0f, 606.0f, 14.0f,
-             tombstones > 0 ? TOMB_TEXT : MUTED);
+    drawText("RECENT OPERATIONS", 600.0f, 578.0f, 14.0f, MUTED, true);
 
-    drawText("Delete leaves a tombstone; insert never reuses it.",
-             600.0f, 632.0f, 13.0f, MUTED);
+    if (app.log.empty()) {
+        drawText("No operations yet.", 600.0f, 598.0f, 14.0f, MUTED);
+    } else {
+        for (size_t i = 0; i < app.log.size(); i++) {
+            float y = 598.0f + (float)i * 19.0f;
+            DrawCircle(606, (int)(y + 7.0f), 4.0f, app.log[i].color);
+            drawText(app.log[i].text, 618.0f, y, 14.0f, TEXT);
+        }
+    }
 }
 
 static void drawBottomBar() {
@@ -866,7 +936,7 @@ static void draw() {
     drawTopBar();
     drawTablePanel();
     drawControlsPanel();
-    drawLogPanel();
+    drawWatchPanel();
     drawBottomBar();
 }
 

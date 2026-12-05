@@ -18,14 +18,21 @@ The table has a fixed size of 10 integers and uses three slot states:
 
 The program is an interactive console menu for inserting, deleting, and displaying the table.
 
+## Preview
+
+![Hash table visualizer with Variable Watch](screenshot.png)
+
+*After inserting `42`, the yellow probe path visits `2` (the tombstone), then `3`, `4`, and `5`; because insert never reuses a tombstone, `42` lands at `5`. The live Variable Watch shows the slot counts, load factor, hash bucket, probe count, changed index, and the resulting slot state.*
+
 ## Files
 
 | File | Purpose |
 | --- | --- |
 | [`CLI/hash-table-open-addressing.cpp`](CLI/hash-table-open-addressing.cpp) | Complete implementation: states, hash function, linear probing, and menu |
 | [`GUI/hash-table-open-addressing.h`](GUI/hash-table-open-addressing.h) | Header copy of the existing globals and functions, used by the GUI |
-| [`GUI/gui.cpp`](GUI/gui.cpp) | raylib visualizer: slot drawing, probe path, input, and operation log |
+| [`GUI/gui.cpp`](GUI/gui.cpp) | raylib visualizer: slot drawing, probe path, Variable Watch, input, and recent operations |
 | [`GUI/build_gui.bat`](GUI/build_gui.bat) | Windows/MinGW build script for `gui.exe` |
+| [`screenshot.png`](screenshot.png) | Current GUI preview |
 
 ## Build and Run
 
@@ -141,8 +148,9 @@ The GUI draws all 10 slots of the same global table used by the console program.
 - **Hash bucket:** the index marked `k % 10` under the slots is the bucket of the last key, and that index label turns yellow.
 - **Probe path:** the yellow outline and numbered badges show the order in which the last operation visited slots.
 - **Controls:** type a non-negative integer (up to 6 digits, `0`-`999999`), then click **Insert** or **Delete**; `Enter` inserts, `D` deletes, `Backspace` edits the input, and `Esc` quits.
-- **Status and log:** the bottom bar reports success, `"Table is full"`, or "key not found", and the operation log keeps the last four operations.
-- **Load factor:** the right panel shows the filled slots, the tombstones and a load bar; the bottom bar repeats the load percentage.
+- **Variable Watch:** the right panel shows `TABLESIZE`, `filled`, `deleted`, `empty`, `load factor`, `last key`, `hash k%10`, `probes`, `changed`, and `slot state`. The values flash after every insert or delete, including rejected operations.
+- **Load bar:** the thin bar under the watch values shows the filled fraction of the table.
+- **Status and recent operations:** the bottom bar reports success, `"Table is full"`, or "key not found"; the lower part of the right panel keeps the last four operations.
 
 Two behaviors of the original implementation are visible here: insert never reuses a `DELETED` slot, so the table can report full while tombstones remain, and deleting `0` can match an untouched slot because `Delete_num` checks `key` without checking `state`.
 
