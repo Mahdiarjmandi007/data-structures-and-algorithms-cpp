@@ -4,6 +4,10 @@
 
 # Data Structures and Algorithms in C++
 
+<p align="center">
+  <img src="assets/project-banner.png" width="100%" alt="Data Structures and Algorithms in C++">
+</p>
+
 A collection of fundamental data structures and algorithms implemented from scratch in C++ for learning and practice. It covers linked lists, stacks, queues, hash tables, trees, heaps, searching, sorting, and graph algorithms.
 
 > **Project status:** active learning repository. Some parts are complete. Kruskal's algorithm and its visualizer are implemented; Prim is still in progress.
@@ -196,7 +200,7 @@ If you use it in a course or workshop, I would be happy to hear about it. This i
 
 Currently, **Kruskal**, **Prim**, **Stack**, **Queue**, **Heap**, **Circular Linked List**, **Hash Table**, and **Quick Sort** have a graphical UI. The UI code in those folders was generated with AI. The other folders are currently console-based.
 
-Kruskal's UI now executes and visualizes the algorithm, including accepted and rejected edge decisions. Prim's UI is still a graph builder; its algorithm core is not implemented yet.
+Kruskal's UI now executes and visualizes the algorithm, including accepted and rejected edge decisions, with a live Variable Watch that tracks the DSU `parent[]`/`rank[]` state. Prim's UI is still a graph builder; its algorithm core is not implemented yet.
 
 ## License
 
