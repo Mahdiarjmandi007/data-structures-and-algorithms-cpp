@@ -1,0 +1,23 @@
+# Project Launcher program manifest
+#
+# One line per program. The launcher UI and build_all.ps1 use this same file.
+# Format (7 fields, separated by |):
+#   id | name | kind | cli_source | gui_folder | cli_note | gui_note
+#
+# - id: unique short slug, lowercase letters/digits/hyphens only
+# - cli_source: path to a .cpp file, relative to the repository root; empty = no CLI
+# - gui_folder: folder containing build_gui.bat and gui.cpp; empty = no GUI
+# - cli_note / gui_note: short status notes such as "partial" or "not available"
+#
+# See HOW_TO_ADD_A_PROGRAM.md at the repository root for a full guide.
+
+stack|Stack|Data structure|Data_structurs/stack/CLI/stack.cpp|Data_structurs/stack/GUI||
+queue|Queue|Data structure|Data_structurs/queue/CLI/queue.cpp|Data_structurs/queue/GUI||
+heap|Heap|Data structure|Data_structurs/heap/CLI/heap.cpp|Data_structurs/heap/GUI||
+circular-linked-list|Circular Linked List|Data structure|Data_structurs/circular-linked-list/CLI/circular-linked-list.cpp|Data_structurs/circular-linked-list/GUI||
+hash-table|Hash Table|Data structure|Data_structurs/hash-table-open-addressing/CLI/hash-table-open-addressing.cpp|Data_structurs/hash-table-open-addressing/GUI||
+complete-binary-tree|Complete Binary Tree|Data structure|Data_structurs/complete-binary-tree/CLI/complete-binary-tree.cpp|||GUI not available
+quick-sort|Quick Sort|Algorithm|Algorithms/quick_sort/CLI/quick_sort.cpp|Algorithms/quick_sort/GUI||
+binary-search|Binary Search|Algorithm|Algorithms/binary-search/CLI/binary_search.cpp|||GUI not available
+kruskal|Kruskal|Algorithm||Algorithms/kruskal/GUI|CLI pending|
+prim|Prim|Algorithm||Algorithms/prim/GUI|CLI pending|partial
