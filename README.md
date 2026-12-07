@@ -83,12 +83,18 @@ The repository provides both Command-Line (CLI) and Graphical User Interface (GU
 - The Stack, Queue, Heap, Circular Linked List, Hash Table, and Quick Sort GUIs are AI-generated visual implementations designed to demonstrate the behavior of their corresponding data structures and algorithms.
 - Kruskal's GUI was generated with AI assistance. Its graph model and algorithm implementation were written by the repository author. The visualizer executes the actual Kruskal algorithm and displays accepted and rejected edge decisions.
 - Prim's GUI was generated with AI assistance and currently provides graph-building functionality. Its algorithm implementation is still pending.
+- The Project Launcher is AI-generated supporting UI and build automation. It only compiles and opens the existing programs; it contains no algorithm implementations.
 
 **AI was not used to generate the core algorithm implementations.** All underlying data structure and algorithm implementations are written and maintained by the repository author.
 
 ## Contents
 
 **To use any algorithm or data structure, read the `README.md` inside its folder.** This main README is only an index. Each folder README contains the build/run instructions, usage guide, code walkthrough, complexity, and limitations.
+
+### Launcher
+
+- [Project Launcher](Launcher/README.md) — a raylib hub that compiles all available CLI/GUI targets on startup and opens them with per-program buttons. Run `run_launcher.bat` from the repository root.
+- [How to add a program to the launcher](HOW_TO_ADD_A_PROGRAM.md) — edit `Launcher/programs.txt`; no launcher C++ changes needed.
 
 ### Data Structures
 
@@ -153,6 +159,17 @@ data-structures-and-algorithms-cpp
 │       ├── GUI
 │       └── README.md
 │
+├── Launcher
+│   ├── launcher.cpp
+│   ├── platform_win.cpp
+│   ├── build_all.ps1
+│   ├── programs.txt
+│   ├── build_launcher.bat
+│   ├── screenshot.png
+│   └── README.md
+│
+├── run_launcher.bat
+├── HOW_TO_ADD_A_PROGRAM.md
 ├── LICENSE
 └── README.md
 ```
