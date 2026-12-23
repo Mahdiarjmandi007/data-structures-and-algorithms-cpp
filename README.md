@@ -1,4 +1,6 @@
 
+<p align="center"><strong>English</strong> · <a href="README.fa.md">فارسی</a></p>
+
 ![C++](https://img.shields.io/badge/C%2B%2B-17-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 

@@ -1,3 +1,5 @@
+<p align="center"><strong>English</strong> · <a href="README.fa.md">فارسی</a></p>
+
 # Quick Sort in C++
 
 > Part of the [Data Structures and Algorithms in C++](../../README.md) collection.

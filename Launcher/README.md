@@ -1,3 +1,5 @@
+<p align="center"><strong>English</strong> · <a href="README.fa.md">فارسی</a></p>
+
 # Project Launcher
 
 A small raylib hub that compiles the repository and launches any available CLI
